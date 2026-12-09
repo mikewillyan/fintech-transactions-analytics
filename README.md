@@ -4,7 +4,7 @@
 
 # Financial Transactions, Commissions & Anomaly Analytics
 
-**End-to-End Private Banking & FinTech BI Solution** | `Python` • `SQL (Star Schema)` • `Power BI (.pbip / DAX / HTML Visuals / RLS)`
+**End-to-End Private Banking & FinTech BI Solution** | `Python` • `SQL (Star Schema)` • `Power BI (.pbip / DAX / HTML Visuals)`
 
 🔗 **[Open Live Interactive Power BI Dashboard](https://app.powerbi.com/view?r=eyJrIjoiMzEzNjJjNGMtZjViMS00MzIzLWE0YjctNDFkMTcwYjJmZDcwIiwidCI6Ijc2MjEwYjRkLTA3ODUtNDE2Mi05OWQ2LTFlMWFkNjFmZGNlMCJ9)**
 
@@ -17,7 +17,7 @@ Private Banking and FinTech leadership need continuous visibility into **transac
 This project delivers a production-grade analytics workflow that:
 1. Cleans and validates raw multi-currency transactional data (`EUR`, `USD`, `BRL`, `GBP`).
 2. Models the data into a **Star Schema** across **7 management areas**, **35 advisors**, **800 clients**, and **10 financial products**.
-3. Publishes an interactive **3-page Power BI executive report** (`.pbip` Git-friendly format, DAX, custom HTML/CSS visuals, and RLS) flagging **121 financial/operational anomalies**.
+3. Publishes an interactive **3-page Power BI executive report** (`.pbip` Git-friendly format, DAX, and custom HTML/CSS visuals) flagging **121 financial/operational anomalies**.
 
 ---
 
@@ -150,7 +150,7 @@ python/02_anomaly_detection.py          │
         │                               ▼
         └──────────────────────► [Power BI Project (.pbip) — powerbi/dashboard/]
                                         ├── DAX Measures (powerbi/dax_measures.dax)
-                                        └── Row-Level Security (7 Management Areas)
+                                        └── Governance Blueprint: RLS (7 Management Areas, disabled on public embed)
 ```
 
 - **Data Dictionary:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)

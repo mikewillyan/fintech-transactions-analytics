@@ -23,11 +23,11 @@ To render them in **Power BI Desktop**:
    - **Page 1 — Executive Overview:** `HTML_P1_KPIs` (top strip), `HTML_P1_Monthly_Trend`, `HTML_P1_Area_Ranking`, `HTML_P1_Product_Mix`, `HTML_P1_Top10_Clients` (2×2 grid below).
    - **Page 2 — Operational & Channel Analytics:** `HTML_P2_KPIs` (top strip), `HTML_P2_Hourly_Profile`, `HTML_P2_Channel_Mix` (2-column row), `HTML_P2_Segment_Currency` (bottom full-width).
    - **Page 3 — Risk & Anomaly Monitoring:** `HTML_P3_KPIs` (top strip), `HTML_P3_Anomaly_Types`, `HTML_P3_Status_Health` (2-column row), `HTML_P3_Anomaly_Table` (bottom full-width).
-3. Add native Power BI **Slicers** (`dim_date[Month]`, `dim_advisors[management_area]`, `dim_clients[segment]`, `fact_transactions[channel]`) in a compact header bar—every HTML/SVG visual reacts dynamically to slicers and RLS.
+3. Add native Power BI **Slicers** (`dim_date[Month]`, `dim_advisors[management_area]`, `dim_clients[segment]`, `fact_transactions[channel]`) in a compact header bar—every HTML/SVG visual reacts dynamically to slicers.
 4. You can open [`fintech-transaction-analytics.pbip`](./dashboard/fintech-transaction-analytics.pbip) directly in **Power BI Desktop** to inspect and refresh the full model.
 
-## 4. Row-Level Security (RLS / RBAC)
-To mirror enterprise data governance across the **7 management areas**:
+## 4. Row-Level Security (RLS / RBAC) — Enterprise Governance Blueprint
+> **Note:** Active RLS roles are intentionally omitted from the published `.pbip` because Power BI *Publish to Web* (`app.powerbi.com/view?r=...`) blocks semantic models with RLS enabled (`ReportRLSEnabledException`). To enable enterprise governance across the **7 management areas** in a private Power BI Service workspace:
 1. Go to **Modeling** -> **Manage Roles**.
 2. Create one role per management area (e.g., `Role_WealthCore`) with DAX filter on `dim_advisors`:
    ```dax

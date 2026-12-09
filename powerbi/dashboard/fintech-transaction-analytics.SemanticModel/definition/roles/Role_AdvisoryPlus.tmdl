@@ -1,5 +1,0 @@
-role Role_AdvisoryPlus
-	modelPermission: read
-
-	tablePermission dim_advisors = [management_area] = "Advisory Plus"
-

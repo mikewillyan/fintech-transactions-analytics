@@ -4,7 +4,7 @@
 
 # Financial Transactions, Commissions & Anomaly Analytics
 
-**Solução Ponta a Ponta de BI para Private Banking & FinTech** | `Python` • `SQL (Star Schema)` • `Power BI (.pbip / DAX / HTML Visuals / RLS)`
+**Solução Ponta a Ponta de BI para Private Banking & FinTech** | `Python` • `SQL (Star Schema)` • `Power BI (.pbip / DAX / HTML Visuals)`
 
 🔗 **[Abrir Dashboard Interativo ao Vivo no Power BI](https://app.powerbi.com/view?r=eyJrIjoiMzEzNjJjNGMtZjViMS00MzIzLWE0YjctNDFkMTcwYjJmZDcwIiwidCI6Ijc2MjEwYjRkLTA3ODUtNDE2Mi05OWQ2LTFlMWFkNjFmZGNlMCJ9)**
 
@@ -17,7 +17,7 @@ Lideranças de Private Banking e FinTechs precisam de visibilidade contínua sob
 Este projeto entrega um fluxo analítico em nível de produção que:
 1. Limpa e valida dados transacionais brutos multi-moeda (`EUR`, `USD`, `BRL`, `GBP`).
 2. Modela os dados em **Star Schema** cobrindo **7 áreas de gestão**, **35 assessores**, **800 clientes** e **10 produtos financeiros**.
-3. Publica um **relatório executivo interativo de 3 páginas no Power BI** (formato `.pbip` versionável no Git, com DAX, visuais HTML/CSS e RLS) sinalizando **121 anomalias financeiras e operacionais**.
+3. Publica um **relatório executivo interativo de 3 páginas no Power BI** (formato `.pbip` versionável no Git, com DAX e visuais HTML/CSS) sinalizando **121 anomalias financeiras e operacionais**.
 
 ---
 

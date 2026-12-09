@@ -11,6 +11,8 @@ annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
+annotation PBI_QueryOrder = ["dim_products","dim_advisors","dim_clients","fact_transactions","fact_anomalies","DataFolderPath"]
+
 ref table dim_products
 ref table dim_advisors
 ref table dim_clients
@@ -18,14 +20,10 @@ ref table fact_transactions
 ref table fact_anomalies
 ref table dim_date
 ref table _Measures
-
-ref role Role_AdvisoryPlus
-ref role Role_CorporateFX
-ref role Role_DigitalPrivate
-ref role Role_IberiaDesk
-ref role Role_Institutional
-ref role Role_LATAMDesk
-ref role Role_WealthCore
+ref table DateTableTemplate_1fd4011a-6648-498f-bad4-f232a6dfc065
+ref table LocalDateTable_4abc6676-e645-4d17-9b6d-80c54179b08b
+ref table LocalDateTable_28881314-96a7-4ef8-907c-a0788eec6d19
+ref table LocalDateTable_518c66aa-7e3c-46eb-b3cd-86e96d64c4b6
 
 ref cultureInfo pt-BR
 

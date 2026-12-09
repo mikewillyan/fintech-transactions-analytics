@@ -1,5 +1,0 @@
-role Role_IberiaDesk
-	modelPermission: read
-
-	tablePermission dim_advisors = [management_area] = "Iberia Desk"
-

@@ -1,5 +1,0 @@
-role Role_Institutional
-	modelPermission: read
-
-	tablePermission dim_advisors = [management_area] = "Institutional"
-
