@@ -132,15 +132,15 @@ A ingestão bruta (`50.327` linhas em `data/raw/`) apresentava inconsistências 
 | **2. Detecção de Anomalias** | [`02_anomaly_detection.py`](./python/02_anomaly_detection.py) | Janela móvel de 60 minutos por cliente para *Structuring / Smurfing* (`48`), regra de horário noturno de alto valor (`38`) e desvio entre taxa efetiva e taxa padrão (`35`), exportando `121` alertas para `fact_anomalies.csv`. |
 
 ### Modelagem Dimensional & Camada Analítica em SQL (`sql/`)
-- **KPIs Analíticos ([`02_business_kpis.sql`](./sql/02_business_kpis.sql)):** Uso de **CTEs** e **Window Functions** (`LAG()` para crescimento MoM, `DENSE_RANK()` e `SUM() OVER()` para participação acumulada de Pareto).
-- **Views para BI ([`03_analytical_views.sql`](./sql/03_analytical_views.sql)):** Disponibiliza `vw_executive_monthly_kpis`, `vw_area_product_performance`, `vw_pareto_top_clients` e `vw_compliance_anomaly_alerts` prontas para consumo.
+- **KPIs Analíticos ([`01_business_kpis.sql`](./sql/01_business_kpis.sql)):** Uso de **CTEs** e **Window Functions** (`LAG()` para crescimento MoM, `DENSE_RANK()` e `SUM() OVER()` para participação acumulada de Pareto).
+- **Views para BI ([`02_analytical_views.sql`](./sql/02_analytical_views.sql)):** Disponibiliza `vw_executive_monthly_kpis`, `vw_area_product_performance`, `vw_pareto_top_clients` e `vw_compliance_anomaly_alerts` prontas para consumo.
 
 ---
 
 ## 5. Arquitetura & Stack Técnica
 
 - **Dicionário de Dados:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)
-- **Camada SQL:** [`sql/02_business_kpis.sql`](./sql/02_business_kpis.sql) | [`sql/03_analytical_views.sql`](./sql/03_analytical_views.sql)
+- **Camada SQL:** [`sql/01_business_kpis.sql`](./sql/01_business_kpis.sql) | [`sql/02_analytical_views.sql`](./sql/02_analytical_views.sql)
 - **Projeto Power BI (`.pbip`) & DAX:** [`powerbi/dashboard/`](./powerbi/dashboard/) | [`powerbi/dax_measures.dax`](./powerbi/dax_measures.dax) | [`powerbi/README.md`](./powerbi/README.md)
 
 ---

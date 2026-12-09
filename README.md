@@ -132,8 +132,8 @@ Raw ingestion (`50,327` rows in `data/raw/`) contained real-world multi-currency
 | **2. Anomaly Detection** | [`02_anomaly_detection.py`](./python/02_anomaly_detection.py) | Applied a 60-minute rolling window per client for *Structuring / Smurfing* (`48`), UTC off-hour high-value thresholds (`38`), and effective vs. base fee ratio checks (`35`), exporting `121` flagged alerts to `fact_anomalies.csv`. |
 
 ### SQL Dimensional Modeling & Analytical Layer (`sql/`)
-- **Analytical KPIs ([`02_business_kpis.sql`](./sql/02_business_kpis.sql)):** Uses **CTEs** and **Window Functions** (`LAG()` for MoM growth, `DENSE_RANK()` and `SUM() OVER()` for Pareto cumulative revenue share).
-- **BI-Ready Views ([`03_analytical_views.sql`](./sql/03_analytical_views.sql)):** Exposes `vw_executive_monthly_kpis`, `vw_area_product_performance`, `vw_pareto_top_clients`, and `vw_compliance_anomaly_alerts` for direct BI consumption.
+- **Analytical KPIs ([`01_business_kpis.sql`](./sql/01_business_kpis.sql)):** Uses **CTEs** and **Window Functions** (`LAG()` for MoM growth, `DENSE_RANK()` and `SUM() OVER()` for Pareto cumulative revenue share).
+- **BI-Ready Views ([`02_analytical_views.sql`](./sql/02_analytical_views.sql)):** Exposes `vw_executive_monthly_kpis`, `vw_area_product_performance`, `vw_pareto_top_clients`, and `vw_compliance_anomaly_alerts` for direct BI consumption.
 
 ---
 
@@ -144,8 +144,8 @@ Raw ingestion (`50,327` rows in `data/raw/`) contained real-world multi-currency
         │
         ▼  python/01_etl_cleaning.py (Deduplication, FX Recovery, Quarantine)
 [Clean Star Schema CSVs] ──► [SQL: PostgreSQL / DuckDB]
-        │                       ├── sql/02_business_kpis.sql (CTEs, Window Functions)
-        ▼                       └── sql/03_analytical_views.sql (4 BI Views)
+        │                       ├── sql/01_business_kpis.sql (CTEs, Window Functions)
+        ▼                       └── sql/02_analytical_views.sql (4 BI Views)
 python/02_anomaly_detection.py          │
         │                               ▼
         └──────────────────────► [Power BI Project (.pbip) — powerbi/dashboard/]
@@ -154,7 +154,7 @@ python/02_anomaly_detection.py          │
 ```
 
 - **Data Dictionary:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)
-- **SQL Layer:** [`sql/02_business_kpis.sql`](./sql/02_business_kpis.sql) | [`sql/03_analytical_views.sql`](./sql/03_analytical_views.sql)
+- **SQL Layer:** [`sql/01_business_kpis.sql`](./sql/01_business_kpis.sql) | [`sql/02_analytical_views.sql`](./sql/02_analytical_views.sql)
 - **Power BI Project & DAX:** [`powerbi/dashboard/`](./powerbi/dashboard/) | [`powerbi/dax_measures.dax`](./powerbi/dax_measures.dax) | [`powerbi/README.md`](./powerbi/README.md)
 
 ---
