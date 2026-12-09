@@ -151,4 +151,6 @@ A ingestão bruta (`50.327` linhas em `data/raw/`) apresentava inconsistências 
 pip install -r requirements.txt
 python python/01_etl_cleaning.py
 python python/02_anomaly_detection.py
+python python/03_run_sql_checks.py
+pytest -v
 ```

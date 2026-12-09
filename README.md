@@ -165,4 +165,6 @@ python/02_anomaly_detection.py          │
 pip install -r requirements.txt
 python python/01_etl_cleaning.py
 python python/02_anomaly_detection.py
+python python/03_run_sql_checks.py
+pytest -v
 ```
