@@ -4,102 +4,170 @@ table fact_anomalies
 	column transaction_id
 		dataType: string
 		lineageTag: 4c55bd83-6694-4302-832e-0d50d00e24f8
+		summarizeBy: none
 		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column transaction_timestamp
 		dataType: dateTime
 		lineageTag: f1dac92d-2c7a-4dad-8dfa-075356dac65c
+		summarizeBy: none
 		sourceColumn: transaction_timestamp
+
+		annotation SummarizationSetBy = Automatic
 
 	column client_id
 		dataType: string
 		lineageTag: d0494ad7-2075-4211-976a-b06c441595a7
+		summarizeBy: none
 		sourceColumn: client_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column advisor_id
 		dataType: string
 		lineageTag: be948878-3f40-4306-9a1f-7c15a036dc9d
+		summarizeBy: none
 		sourceColumn: advisor_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column product_id
 		dataType: string
 		lineageTag: 2212c2a2-c44a-43aa-9302-efbdb792caba
+		summarizeBy: none
 		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column channel
 		dataType: string
 		lineageTag: 47e4f504-fcf9-4e12-8a37-030c6d8ef706
+		summarizeBy: none
 		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
 
 	column currency
 		dataType: string
 		lineageTag: 8a920650-3be0-4f66-a543-94c3c69d41df
+		summarizeBy: none
 		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
 
 	column amount_local
 		dataType: double
 		lineageTag: 4acd26ff-7e1e-4e0c-9208-773b30de8b3d
+		summarizeBy: sum
 		sourceColumn: amount_local
+
+		annotation SummarizationSetBy = Automatic
 
 	column fx_rate_to_eur
 		dataType: double
 		lineageTag: c4dd580a-dfa2-4603-b6dc-4d31c166d6a0
+		summarizeBy: sum
 		sourceColumn: fx_rate_to_eur
+
+		annotation SummarizationSetBy = Automatic
 
 	column amount_eur
 		dataType: double
 		lineageTag: b7efae15-cba6-4b68-a92b-ad19c300fa17
+		summarizeBy: sum
 		sourceColumn: amount_eur
+
+		annotation SummarizationSetBy = Automatic
 
 	column commission_eur
 		dataType: double
 		lineageTag: 299823be-98a7-4954-8f42-ccfc1ed3ca86
+		summarizeBy: sum
 		sourceColumn: commission_eur
+
+		annotation SummarizationSetBy = Automatic
 
 	column status
 		dataType: string
 		lineageTag: 808c70b8-1c54-476d-8083-713faec92230
+		summarizeBy: none
 		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
 
 	column txn_date
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: e68e8a3d-e29b-4236-bacc-ca9f2354bdf9
+		summarizeBy: none
 		sourceColumn: txn_date
+
+		variation Variação
+			isDefault
+			relationship: 73c8ada9-77a6-409c-a197-2054eaf1cb6d
+			defaultHierarchy: LocalDateTable_518c66aa-7e3c-46eb-b3cd-86e96d64c4b6.'Hierarquia de datas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column txn_hour
 		dataType: int64
 		lineageTag: d0ba5cc8-0f83-47e3-9009-99de11e4ff8d
+		summarizeBy: sum
 		sourceColumn: txn_hour
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_peak_hour
 		dataType: boolean
 		lineageTag: 504b2679-034d-4b7c-b1bf-772095852ff6
+		summarizeBy: none
 		sourceColumn: is_peak_hour
+
+		annotation SummarizationSetBy = Automatic
 
 	column category
 		dataType: string
 		lineageTag: caee1068-3979-4b2b-b946-5e9ae7e34c4a
+		summarizeBy: none
 		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
 
 	column base_commission_rate
 		dataType: double
 		lineageTag: 98c20cbe-adf5-420f-9c45-8ba4e707fdaf
+		summarizeBy: sum
 		sourceColumn: base_commission_rate
+
+		annotation SummarizationSetBy = Automatic
 
 	column effective_rate
 		dataType: double
 		lineageTag: c064338d-fb1a-4582-b0b8-a68bb29ea018
+		summarizeBy: sum
 		sourceColumn: effective_rate
+
+		annotation SummarizationSetBy = Automatic
 
 	column rate_ratio
 		dataType: double
 		lineageTag: f3010f56-be36-4599-8ff1-e49959e01148
+		summarizeBy: sum
 		sourceColumn: rate_ratio
+
+		annotation SummarizationSetBy = Automatic
 
 	column anomaly_type
 		dataType: string
 		lineageTag: 355e81a4-20f6-4851-ad90-bb99927e8fe3
+		summarizeBy: none
 		sourceColumn: anomaly_type
+
+		annotation SummarizationSetBy = Automatic
 
 	partition fact_anomalies = m
 		mode: import

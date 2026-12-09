@@ -63,8 +63,14 @@ table fact_transactions
 
 	column txn_date
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: 8f9a50dd-cb61-49d1-8cfb-ec602e3f684c
+		summarizeBy: none
 		sourceColumn: txn_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column txn_hour
 		dataType: int64

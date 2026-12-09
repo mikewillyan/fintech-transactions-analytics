@@ -4,32 +4,58 @@ table dim_advisors
 	column advisor_id
 		dataType: string
 		lineageTag: cca69326-ee88-469b-b652-8fc0c25fcf82
+		summarizeBy: none
 		sourceColumn: advisor_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column advisor_name
 		dataType: string
 		lineageTag: 8f435f99-60d5-4e2c-818d-711113063b1e
+		summarizeBy: none
 		sourceColumn: advisor_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column management_area
 		dataType: string
 		lineageTag: 247065a5-9ead-40f7-843f-f3b563a9add6
+		summarizeBy: none
 		sourceColumn: management_area
+
+		annotation SummarizationSetBy = Automatic
 
 	column region
 		dataType: string
 		lineageTag: 4ee7b07d-b849-49e1-88a5-fceebd8f907b
+		summarizeBy: none
 		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
 
 	column seniority
 		dataType: string
 		lineageTag: acbd9575-1ff3-4d4d-853b-91c286df8b50
+		summarizeBy: none
 		sourceColumn: seniority
+
+		annotation SummarizationSetBy = Automatic
 
 	column hire_date
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: 40208b9f-9235-4a80-bd85-140734e1e9f2
+		summarizeBy: none
 		sourceColumn: hire_date
+
+		variation Variação
+			isDefault
+			relationship: 894f6458-b7fb-4fef-83af-73be39e8bc64
+			defaultHierarchy: LocalDateTable_4abc6676-e645-4d17-9b6d-80c54179b08b.'Hierarquia de datas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	partition dim_advisors = m
 		mode: import

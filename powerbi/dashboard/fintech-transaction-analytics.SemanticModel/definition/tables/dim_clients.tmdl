@@ -4,37 +4,66 @@ table dim_clients
 	column client_id
 		dataType: string
 		lineageTag: ad3bff2d-b7d5-4c9e-8dfa-fbc7209be3a3
+		summarizeBy: none
 		sourceColumn: client_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column client_name
 		dataType: string
 		lineageTag: f0e1e496-c65e-4bf6-90ca-fb0b1ae3d371
+		summarizeBy: none
 		sourceColumn: client_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column segment
 		dataType: string
 		lineageTag: 3622c1f4-7d45-431b-a554-1c865c5723b4
+		summarizeBy: none
 		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
 
 	column country
 		dataType: string
 		lineageTag: b59662ea-ccde-45ee-9455-af1e2ba54e4f
+		summarizeBy: none
 		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
 
 	column advisor_id
 		dataType: string
 		lineageTag: f033d390-2ee5-438d-a59e-93310ba8be3e
+		summarizeBy: none
 		sourceColumn: advisor_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column onboarding_date
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: 4b38808d-0ffc-4e69-8ef8-59edfd2ba203
+		summarizeBy: none
 		sourceColumn: onboarding_date
+
+		variation Variação
+			isDefault
+			relationship: 44b953f4-83c8-4f8d-89fc-005dd6f23502
+			defaultHierarchy: LocalDateTable_28881314-96a7-4ef8-907c-a0788eec6d19.'Hierarquia de datas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column risk_profile
 		dataType: string
 		lineageTag: f6afcd00-4d6b-46cf-94c8-c3b168b78335
+		summarizeBy: none
 		sourceColumn: risk_profile
+
+		annotation SummarizationSetBy = Automatic
 
 	partition dim_clients = m
 		mode: import

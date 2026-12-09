@@ -1,3 +1,5 @@
 expression DataFolderPath = "c:\Users\Mike Willyan\Videos\portfolio\fintech-transactions-analytics\data\processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 9f01a2b3-4c5d-6e7f-8a9b-0c1d2e3f4a5b
 
+	annotation PBI_ResultType = Text
+

@@ -18,3 +18,18 @@ relationship fact_anomalies_transaction_id_fact_transactions_transaction_id
 	fromColumn: fact_anomalies.transaction_id
 	toColumn: fact_transactions.transaction_id
 
+relationship 894f6458-b7fb-4fef-83af-73be39e8bc64
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_advisors.hire_date
+	toColumn: LocalDateTable_4abc6676-e645-4d17-9b6d-80c54179b08b.Date
+
+relationship 44b953f4-83c8-4f8d-89fc-005dd6f23502
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_clients.onboarding_date
+	toColumn: LocalDateTable_28881314-96a7-4ef8-907c-a0788eec6d19.Date
+
+relationship 73c8ada9-77a6-409c-a197-2054eaf1cb6d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_anomalies.txn_date
+	toColumn: LocalDateTable_518c66aa-7e3c-46eb-b3cd-86e96d64c4b6.Date
+
