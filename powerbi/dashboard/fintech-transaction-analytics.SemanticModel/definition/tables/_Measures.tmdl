@@ -1,0 +1,865 @@
+table _Measures
+	lineageTag: 2955bb03-8a91-44c7-b0a6-5b1d9beb9ccc
+
+	measure 'Net Transaction Volume (EUR)' = CALCULATE(SUM(fact_transactions[amount_eur]), fact_transactions[status] = "Completed")
+		formatString: €#,##0.00
+		displayFolder: 01. Core KPIs
+		lineageTag: f549bb2e-8c13-4d2b-9fb8-926cdec80d91
+
+	measure 'Total Commission Revenue (EUR)' = CALCULATE(SUM(fact_transactions[commission_eur]), fact_transactions[status] = "Completed")
+		formatString: €#,##0.00
+		displayFolder: 01. Core KPIs
+		lineageTag: 4710b468-a443-4fe3-9252-1d27f06b39c0
+
+	measure 'Total Transactions' = COUNTROWS(fact_transactions)
+		formatString: #,##0
+		displayFolder: 01. Core KPIs
+		lineageTag: ed7a63eb-6286-4437-91a0-60366edb9e41
+
+	measure 'Completed Transactions' = CALCULATE(COUNTROWS(fact_transactions), fact_transactions[status] = "Completed")
+		formatString: #,##0
+		displayFolder: 01. Core KPIs
+		lineageTag: 8cfe90b0-f72c-405d-86ea-8c8ce545c311
+
+	measure 'Non-Completed Transactions' = [Total Transactions] - [Completed Transactions]
+		formatString: #,##0
+		displayFolder: 01. Core KPIs
+		lineageTag: e99b9313-d7ae-45d9-ab27-20eb7597c554
+
+	measure 'Completion Rate (%)' = DIVIDE([Completed Transactions], [Total Transactions], 0)
+		formatString: 0.0%
+		displayFolder: 01. Core KPIs
+		lineageTag: 375b8719-6a14-487e-8590-eddbad44c8a4
+
+	measure 'Average Ticket (EUR)' = DIVIDE([Net Transaction Volume (EUR)], [Completed Transactions], 0)
+		formatString: €#,##0
+		displayFolder: 01. Core KPIs
+		lineageTag: 9bee78ff-de7a-4279-b9ff-790ff3e0f393
+
+	measure 'Effective Commission Rate (%)' = DIVIDE([Total Commission Revenue (EUR)], [Net Transaction Volume (EUR)], 0)
+		formatString: 0.00%
+		displayFolder: 01. Core KPIs
+		lineageTag: 0f5faeec-41e3-4664-8643-ed1918e2b3ca
+
+	measure 'Commission Revenue PM' = CALCULATE([Total Commission Revenue (EUR)], DATEADD(dim_date[Date], -1, MONTH))
+		formatString: €#,##0.00
+		displayFolder: 02. Time Intelligence
+		lineageTag: 853ea09b-3035-4add-8bff-3967ee3b6f47
+
+	measure 'Commission MoM Growth (%)' = VAR PrevMonth = [Commission Revenue PM] RETURN DIVIDE([Total Commission Revenue (EUR)] - PrevMonth, PrevMonth, BLANK())
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02. Time Intelligence
+		lineageTag: b6f838e2-7f27-49ad-bef2-d1f4e2fefe28
+
+	measure 'Peak-Hour Volume (EUR)' = CALCULATE([Net Transaction Volume (EUR)], fact_transactions[is_peak_hour] = TRUE())
+		formatString: €#,##0.00
+		displayFolder: 03. Operational & Channel
+		lineageTag: cee8cd02-0ea9-4980-8c71-3fc6bb46cb2d
+
+	measure 'Peak-Hour Volume Share (%)' = DIVIDE([Peak-Hour Volume (EUR)], [Net Transaction Volume (EUR)], 0)
+		formatString: 0.0%
+		displayFolder: 03. Operational & Channel
+		lineageTag: 84f7f04f-ad2c-47af-ae76-908827c350fc
+
+	measure 'Digital Channel Volume (EUR)' = CALCULATE([Net Transaction Volume (EUR)], fact_transactions[channel] IN {"Web Portal", "Mobile App", "API"})
+		formatString: €#,##0.00
+		displayFolder: 03. Operational & Channel
+		lineageTag: 9b766a6e-3168-4831-89b4-4816ab897734
+
+	measure 'Digital Channel Share (%)' = DIVIDE([Digital Channel Volume (EUR)], [Net Transaction Volume (EUR)], 0)
+		formatString: 0.0%
+		displayFolder: 03. Operational & Channel
+		lineageTag: 4afb4a22-3ce0-442c-ac6e-8e680b75ebd3
+
+	measure 'Client Revenue Rank' = RANKX(ALLSELECTED(dim_clients[client_name]), [Total Commission Revenue (EUR)], , DESC, DENSE)
+		formatString: #,##0
+		displayFolder: 04. Client Ranking
+		lineageTag: 78a51687-3c9d-432a-afec-8369897784d0
+
+	measure 'Top 10 Clients Commission (EUR)' = CALCULATE([Total Commission Revenue (EUR)], KEEPFILTERS(TOPN(10, ALLSELECTED(dim_clients[client_name]), [Total Commission Revenue (EUR)], DESC)))
+		formatString: €#,##0.00
+		displayFolder: 04. Client Ranking
+		lineageTag: 42286680-98c1-497e-b207-6bf28405afb0
+
+	measure 'Top 10 Clients Share (%)' = DIVIDE([Top 10 Clients Commission (EUR)], [Total Commission Revenue (EUR)], 0)
+		formatString: 0.0%
+		displayFolder: 04. Client Ranking
+		lineageTag: 17a4ce74-a0dd-41a0-8bc9-372a8abf4833
+
+	measure 'Flagged Anomalies Count' = COUNTROWS(fact_anomalies)
+		formatString: #,##0
+		displayFolder: 05. Risk & Anomalies
+		lineageTag: 8505e8c8-200a-40a4-b299-9481e1fa53e0
+
+	measure 'Anomaly Rate (%)' = DIVIDE([Flagged Anomalies Count], [Completed Transactions], 0)
+		formatString: 0.00%
+		displayFolder: 05. Risk & Anomalies
+		lineageTag: 6b4aa4ba-64a7-44a9-936d-319ff1d04159
+
+	measure HTML_P1_KPIs =
+			VAR Vol = [Net Transaction Volume (EUR)]
+			VAR Comm = [Total Commission Revenue (EUR)]
+			VAR Cnt = [Completed Transactions]
+			VAR Ticket = [Average Ticket (EUR)]
+			VAR EffRate = [Effective Commission Rate (%)]
+			VAR MaxDate = MAX(dim_date[Date])
+			VAR LatestMonth = MONTH(MaxDate)
+			VAR LatestYear = YEAR(MaxDate)
+			VAR CurrMonthComm =
+			    CALCULATE(
+			        [Total Commission Revenue (EUR)],
+			        FILTER(ALL(dim_date), dim_date[Year] = LatestYear && dim_date[MonthNo] = LatestMonth)
+			    )
+			VAR PrevMonthComm =
+			    CALCULATE(
+			        [Total Commission Revenue (EUR)],
+			        FILTER(ALL(dim_date), dim_date[Year] = LatestYear && dim_date[MonthNo] = LatestMonth - 1)
+			    )
+			VAR MoM = DIVIDE(CurrMonthComm - PrevMonthComm, PrevMonthComm, 0)
+			VAR MoMColor = IF(MoM >= 0, "#2B5B9E", "#C00000")
+			VAR MoMSign = IF(MoM >= 0, "+", "")
+			RETURN
+			"<style>.kpi-card{position:relative;overflow:hidden;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 16px;}.kpi-pop{display:none;position:absolute;inset:0;background:#FFFFFF;padding:10px 14px;z-index:20;box-sizing:border-box;}.kpi-act:hover .kpi-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;padding:4px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;box-sizing:border-box;'>"
+			& "<div class='kpi-card' style='border-top:3px solid #2B5B9E;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Net Transaction Volume</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Net Volume · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#2B5B9E;'>01</b> Sum of <b>amount_eur</b> for Completed orders only.</div><div><b style='color:#2B5B9E;'>02</b> Convert <b style='color:#2B5B9E;'>Pending orders</b> to unlock additional net volume.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>€" & FORMAT(Vol / 1000000, "#,##0.0") & "M</div>"
+			& "<div style='font-size:12px;color:#6B7280;'>" & FORMAT(Cnt, "#,##0") & " completed transactions</div>"
+			& "</div>"
+			& "<div class='kpi-card' style='border-top:3px solid #2B5B9E;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Commission Revenue</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Commission · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#2B5B9E;'>01</b> Total <b>commission_eur</b>; Effective Rate = Fees / Volume.</div><div><b style='color:#2B5B9E;'>02</b> Shift mix toward <b style='color:#2B5B9E;'>Wealth Advisory</b> to lift 0.60% yield.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>€" & FORMAT(Comm / 1000000, "#,##0.00") & "M</div>"
+			& "<div style='font-size:12px;color:#2B5B9E;font-weight:600;'>" & FORMAT(EffRate * 100, "0.00") & "% effective fee rate</div>"
+			& "</div>"
+			& "<div class='kpi-card' style='border-top:3px solid #B4C6E7;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Average Ticket</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Avg Ticket · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#2B5B9E;'>01</b> Net Volume / Completed Transactions count.</div><div><b style='color:#2B5B9E;'>02</b> Grow <b style='color:#2B5B9E;'>Corporate (€19.5k)</b> share to raise ticket size.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>€" & FORMAT(Ticket, "#,##0") & "</div>"
+			& "<div style='font-size:12px;color:#6B7280;'>Per completed transaction</div>"
+			& "</div>"
+			& "<div class='kpi-card' style='border-top:3px solid " & MoMColor & ";'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Latest MoM Growth</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>MoM Growth · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#2B5B9E;'>01</b> Commission change vs. prior month in active filter.</div><div><b style='color:#2B5B9E;'>02</b> Sustain <b style='color:#2B5B9E;'>Q4 momentum</b> into Q1 client renewals.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:" & MoMColor & ";margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & MoMSign & FORMAT(MoM * 100, "0.0") & "%</div>"
+			& "<div style='font-size:12px;color:#6B7280;'>€" & FORMAT(CurrMonthComm / 1000, "#,##0.0") & "k in latest month</div>"
+			& "</div>"
+			& "</div>"
+		displayFolder: 06. HTML - Page 1
+		lineageTag: 1cecd44d-3ec7-45df-8211-d7c7b62b1896
+
+	measure HTML_P1_Monthly_Trend =
+			VAR TotalComm = [Total Commission Revenue (EUR)]
+			VAR Q4Comm = CALCULATE([Total Commission Revenue (EUR)], dim_date[MonthNo] >= 10)
+			VAR Q4Share = DIVIDE(Q4Comm, TotalComm, 0) * 100
+			VAR MonthsTbl =
+			    ADDCOLUMNS(
+			        SUMMARIZE(dim_date, dim_date[MonthNo], dim_date[Month]),
+			        "@Comm", CALCULATE([Total Commission Revenue (EUR)])
+			    )
+			VAR MaxComm = MAXX(MonthsTbl, [@Comm])
+			VAR AvgComm = AVERAGEX(MonthsTbl, [@Comm])
+			VAR SafeMax = IF(MaxComm <= 0, 1, MaxComm)
+			VAR AvgY = ROUND(145 - (AvgComm / SafeMax) * 115, 0)
+			VAR LineSegments =
+			    CONCATENATEX(
+			        FILTER(MonthsTbl, dim_date[MonthNo] < 12),
+			        VAR m1 = dim_date[MonthNo]
+			        VAR v1 = [@Comm]
+			        VAR v2 = MAXX(FILTER(MonthsTbl, dim_date[MonthNo] = m1 + 1), [@Comm])
+			        VAR x1 = 36 + (m1 - 1) * 44
+			        VAR y1 = ROUND(145 - (v1 / SafeMax) * 115, 0)
+			        VAR x2 = 36 + m1 * 44
+			        VAR y2 = ROUND(145 - (v2 / SafeMax) * 115, 0)
+			        VAR segColor = IF(m1 >= 9, "#2B5B9E", "#A6A6A6")
+			        VAR segW = IF(m1 >= 9, "3", "2")
+			        RETURN
+			        IF(NOT ISBLANK(v1) && NOT ISBLANK(v2),
+			            "<line x1='" & x1 & "' y1='" & y1 & "' x2='" & x2 & "' y2='" & y2 & "' stroke='" & segColor & "' stroke-width='" & segW & "' stroke-linecap='round'/>",
+			            ""
+			        ),
+			        "",
+			        dim_date[MonthNo], ASC
+			    )
+			VAR DotsAndLabels =
+			    CONCATENATEX(
+			        MonthsTbl,
+			        VAR m = dim_date[MonthNo]
+			        VAR mName = dim_date[Month]
+			        VAR v = [@Comm]
+			        VAR x = 36 + (m - 1) * 44
+			        VAR y = ROUND(145 - (v / SafeMax) * 115, 0)
+			        VAR isQ4 = m >= 10
+			        VAR dotColor = IF(isQ4, "#2B5B9E", "#A6A6A6")
+			        VAR dotR = IF(m = 12 || m = 8, "4.5", "3")
+			        VAR showLabel = (m = 1 || m = 8 || m = 12 || v = MaxComm)
+			        VAR labelY = IF(m = 8, y + 15, y - 9)
+			        RETURN
+			        IF(NOT ISBLANK(v),
+			            "<circle cx='" & x & "' cy='" & y & "' r='" & dotR & "' fill='" & dotColor & "'/>"
+			            & IF(showLabel,
+			                "<text x='" & x & "' y='" & labelY & "' text-anchor='middle' font-size='10.5' font-weight='700' fill='" & dotColor & "'>€" & FORMAT(v / 1000, "#,##0") & "k</text>",
+			                ""
+			            )
+			            & "<text x='" & x & "' y='168' text-anchor='middle' font-size='10' fill='" & IF(isQ4, "#2B5B9E", "#6B7280") & "' font-weight='" & IF(isQ4, "700", "400") & "'>" & mName & "</text>",
+			            ""
+			        ),
+			        "",
+			        dim_date[MonthNo], ASC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:16px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.3;'>Commission revenue <span style='color:#2B5B9E;'>peaked in Q4</span>, accounting for " & FORMAT(Q4Share, "0.0") & "% of annual fees</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span><b style='color:#2B5B9E;'>Pre-allocate advisor &amp; liquidity capacity</b> ahead of the Oct–Dec seasonal surge.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Launch <b style='color:#2B5B9E;'>August re-engagement campaigns</b> to smooth the summer dip.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:3px 0 10px;'>Monthly commission revenue (EUR) · Completed transactions · Jan–Dec 2025</div>"
+			& "<svg viewBox='0 0 560 180' style='width:100%;height:auto;display:block;'>"
+			& "<line x1='24' y1='" & AvgY & "' x2='536' y2='" & AvgY & "' stroke='#D1D5DB' stroke-width='1' stroke-dasharray='4,4'/>"
+			& "<text x='536' y='" & (AvgY - 5) & "' text-anchor='end' font-size='9.5' fill='#9CA3AF'>Avg €" & FORMAT(AvgComm / 1000, "#,##0") & "k</text>"
+			& LineSegments
+			& DotsAndLabels
+			& "</svg>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>Nov–Dec alone generated €" & FORMAT(CALCULATE([Total Commission Revenue (EUR)], dim_date[MonthNo] >= 11) / 1000, "#,##0") & "k after an August seasonal dip.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean</span>"
+			& "</div></div>"
+		displayFolder: 06. HTML - Page 1
+		lineageTag: 3f4ca02c-4c5f-4732-9c20-0256dfecd3bb
+
+	measure HTML_P1_Area_Ranking =
+			VAR TotalComm = [Total Commission Revenue (EUR)]
+			VAR AreasTbl =
+			    ADDCOLUMNS(
+			        VALUES(dim_advisors[management_area]),
+			        "@Comm", CALCULATE([Total Commission Revenue (EUR)])
+			    )
+			VAR RankedTbl =
+			    ADDCOLUMNS(
+			        AreasTbl,
+			        "@Rank", RANKX(AreasTbl, [@Comm], , DESC, DENSE)
+			    )
+			VAR MaxVal = MAXX(RankedTbl, [@Comm])
+			VAR SafeMax = IF(MaxVal <= 0, 1, MaxVal)
+			VAR RowsHtml =
+			    CONCATENATEX(
+			        RankedTbl,
+			        VAR AreaName = dim_advisors[management_area]
+			        VAR Val = [@Comm]
+			        VAR Rnk = [@Rank]
+			        VAR Pct = DIVIDE(Val, TotalComm, 0) * 100
+			        VAR BarW = ROUND(DIVIDE(Val, SafeMax, 0) * 100, 0)
+			        VAR BarColor = IF(Rnk <= 2, "#2B5B9E", "#B4C6E7")
+			        VAR TextColor = IF(Rnk <= 2, "#1F2937", "#4B5563")
+			        VAR FontWt = IF(Rnk <= 2, "700", "500")
+			        RETURN
+			        "<div style='display:grid;grid-template-columns:118px 1fr 98px;align-items:center;gap:10px;margin-bottom:8px;'>"
+			        & "<div style='font-size:12px;color:" & TextColor & ";font-weight:" & FontWt & ";text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & AreaName & "</div>"
+			        & "<div style='background:#F3F4F6;border-radius:3px;height:16px;overflow:hidden;'>"
+			        & "<div style='width:" & BarW & "%;height:100%;background:" & BarColor & ";border-radius:3px;'></div>"
+			        & "</div>"
+			        & "<div style='font-size:11.5px;color:" & TextColor & ";font-weight:" & FontWt & ";font-variant-numeric:tabular-nums;'>€" & FORMAT(Val / 1000, "#,##0") & "k <span style='color:#9CA3AF;font-weight:400;'>(" & FORMAT(Pct, "0.0") & "%)</span></div>"
+			        & "</div>",
+			        "",
+			        [@Comm], DESC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:16px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.3;'><span style='color:#2B5B9E;'>Wealth Core &amp; Digital Private</span> lead commission revenue across 7 areas</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span>Replicate <b style='color:#2B5B9E;'>Digital Private's onboarding</b> on Advisory Plus &amp; Corporate FX.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Benchmark <b style='color:#2B5B9E;'>advisor fee-mix</b> across desks to lift lagging regions.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:3px 0 14px;'>Commission revenue (EUR) and share by management area · Sorted descending</div>"
+			& RowsHtml
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>Top 2 desks contribute 34.9% of total fee income.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean &amp; dim_advisors</span>"
+			& "</div></div>"
+		displayFolder: 06. HTML - Page 1
+		lineageTag: 8285096c-028b-42a2-89d8-856a50a5da1d
+
+	measure HTML_P1_Product_Mix =
+			VAR TotalComm = [Total Commission Revenue (EUR)]
+			VAR ProdTbl =
+			    ADDCOLUMNS(
+			        VALUES(dim_products[category]),
+			        "@Comm", CALCULATE([Total Commission Revenue (EUR)]),
+			        "@Vol", CALCULATE([Net Transaction Volume (EUR)])
+			    )
+			VAR RankedTbl =
+			    ADDCOLUMNS(
+			        ProdTbl,
+			        "@Rank", RANKX(ProdTbl, [@Comm], , DESC, DENSE)
+			    )
+			VAR MaxVal = MAXX(RankedTbl, [@Comm])
+			VAR SafeMax = IF(MaxVal <= 0, 1, MaxVal)
+			VAR RowsHtml =
+			    CONCATENATEX(
+			        RankedTbl,
+			        VAR Cat = dim_products[category]
+			        VAR Comm = [@Comm]
+			        VAR Vol = [@Vol]
+			        VAR Rnk = [@Rank]
+			        VAR EffRate = DIVIDE(Comm, Vol, 0) * 100
+			        VAR BarW = ROUND(DIVIDE(Comm, SafeMax, 0) * 100, 0)
+			        VAR BarColor = IF(Rnk = 1, "#2B5B9E", "#D1D5DB")
+			        VAR TextColor = IF(Rnk = 1, "#1F2937", "#4B5563")
+			        VAR FontWt = IF(Rnk = 1, "700", "500")
+			        RETURN
+			        "<div style='display:grid;grid-template-columns:118px 1fr 112px;align-items:center;gap:10px;margin-bottom:10px;'>"
+			        & "<div style='font-size:12px;color:" & TextColor & ";font-weight:" & FontWt & ";text-align:right;white-space:nowrap;'>" & Cat & "</div>"
+			        & "<div style='background:#F3F4F6;border-radius:3px;height:18px;overflow:hidden;'>"
+			        & "<div style='width:" & BarW & "%;height:100%;background:" & BarColor & ";border-radius:3px;'></div>"
+			        & "</div>"
+			        & "<div style='font-size:11.5px;color:" & TextColor & ";font-weight:" & FontWt & ";font-variant-numeric:tabular-nums;'>€" & FORMAT(Comm / 1000, "#,##0") & "k <span style='color:#6B7280;font-size:10.5px;font-weight:400;'>(" & FORMAT(EffRate, "0.00") & "%)</span></div>"
+			        & "</div>",
+			        "",
+			        [@Comm], DESC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:16px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.3;'><span style='color:#2B5B9E;'>Wealth Advisory</span> drives 31.8% of fees on just 15.7% of volume</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span>Bundle <b style='color:#2B5B9E;'>Wealth Advisory</b> into Equity &amp; FX Transfer accounts to expand margin.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Review <b style='color:#2B5B9E;'>Fixed Income pricing tiers</b> where effective fee rate trails at 0.36%.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:3px 0 14px;'>Commission revenue (EUR) and effective fee rate (%) by product category</div>"
+			& RowsHtml
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>High-margin advisory &amp; crypto custody outperform high-volume FX &amp; equities.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean &amp; dim_products</span>"
+			& "</div></div>"
+		displayFolder: 06. HTML - Page 1
+		lineageTag: 86dee425-d4e1-4ddc-b60c-8e47033069db
+
+	measure HTML_P1_Top10_Clients =
+			VAR TotalComm = [Total Commission Revenue (EUR)]
+			VAR Top10Share = [Top 10 Clients Share (%)] * 100
+			VAR TopClients =
+			    TOPN(
+			        10,
+			        ADDCOLUMNS(
+			            SUMMARIZE(dim_clients, dim_clients[client_name], dim_clients[segment]),
+			            "@Comm", CALCULATE([Total Commission Revenue (EUR)]),
+			            "@Vol", CALCULATE([Net Transaction Volume (EUR)])
+			        ),
+			        [@Comm], DESC
+			    )
+			VAR MaxComm = MAXX(TopClients, [@Comm])
+			VAR SafeMax = IF(MaxComm <= 0, 1, MaxComm)
+			VAR RowsHtml =
+			    CONCATENATEX(
+			        TopClients,
+			        VAR CName = dim_clients[client_name]
+			        VAR Seg = dim_clients[segment]
+			        VAR Comm = [@Comm]
+			        VAR BarW = ROUND(DIVIDE(Comm, SafeMax, 0) * 100, 0)
+			        VAR IsTop1 = (Comm = MaxComm)
+			        RETURN
+			        "<tr style='border-bottom:1px solid #F3F4F6;'>"
+			        & "<td style='padding:5px 6px;font-size:11.5px;color:#1F2937;font-weight:" & IF(IsTop1, "700", "500") & ";'>" & CName & "</td>"
+			        & "<td style='padding:5px 6px;font-size:10.5px;color:#6B7280;'>" & Seg & "</td>"
+			        & "<td style='padding:5px 6px;width:36%;'>"
+			        & "<div style='background:#F3F4F6;height:10px;border-radius:2px;overflow:hidden;'>"
+			        & "<div style='width:" & BarW & "%;height:100%;background:" & IF(IsTop1, "#2B5B9E", "#8FAADC") & ";'></div>"
+			        & "</div></td>"
+			        & "<td style='padding:5px 6px;font-size:11.5px;text-align:right;font-weight:" & IF(IsTop1, "700", "500") & ";color:" & IF(IsTop1, "#2B5B9E", "#1F2937") & ";font-variant-numeric:tabular-nums;'>€" & FORMAT(Comm / 1000, "#,##0.0") & "k</td>"
+			        & "</tr>",
+			        "",
+			        [@Comm], DESC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:16px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.3;'>The <span style='color:#2B5B9E;'>top 10 clients</span> generate " & FORMAT(Top10Share, "0.0") & "% of total commission revenue</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span>Mitigate <b style='color:#2B5B9E;'>concentration risk</b>: Marta Teixeira alone represents 5.2% of total fees.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Set <b style='color:#2B5B9E;'>quarterly executive check-ins</b> for Top 10 Private &amp; Corporate accounts.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:3px 0 10px;'>Ranked by commission revenue (EUR) · Dynamic to active slicers</div>"
+			& "<table style='width:100%;border-collapse:collapse;'>"
+			& "<thead><tr style='border-bottom:1px solid #E5E7EB;'>"
+			& "<th style='text-align:left;padding:4px 6px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Client</th>"
+			& "<th style='text-align:left;padding:4px 6px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Segment</th>"
+			& "<th style='text-align:left;padding:4px 6px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Relative Share</th>"
+			& "<th style='text-align:right;padding:4px 6px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Commission</th>"
+			& "</tr></thead><tbody>"
+			& RowsHtml
+			& "</tbody></table>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>8 of the top 10 accounts belong to the Private Banking segment.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean &amp; dim_clients</span>"
+			& "</div></div>"
+		displayFolder: 06. HTML - Page 1
+		lineageTag: 3c1ced01-515b-4a26-95c1-db83816062e9
+
+	measure HTML_P2_KPIs =
+			VAR PeakShare = [Peak-Hour Volume Share (%)] * 100
+			VAR PeakVol = [Peak-Hour Volume (EUR)]
+			VAR DigShare = [Digital Channel Share (%)] * 100
+			VAR DigVol = [Digital Channel Volume (EUR)]
+			VAR CompRate = [Completion Rate (%)] * 100
+			VAR CompCnt = [Completed Transactions]
+			VAR TotCnt = [Total Transactions]
+			RETURN
+			"<style>.kpi-card{position:relative;overflow:hidden;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 16px;}.kpi-pop{display:none;position:absolute;inset:0;background:#FFFFFF;padding:10px 16px;z-index:20;box-sizing:border-box;}.kpi-act:hover .kpi-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;padding:4px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;box-sizing:border-box;'>"
+			& "<div class='kpi-card' style='border-top:3px solid #2B5B9E;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Peak-Hour Volume Share</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Peak Share · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#2B5B9E;'>01</b> Share of net volume executed during <b>09h–12h &amp; 14h–17h UTC</b>.</div><div><b style='color:#2B5B9E;'>02</b> Align <b style='color:#2B5B9E;'>FX liquidity &amp; desk staffing</b> to these 6 peak hours.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#2B5B9E;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(PeakShare, "0.0") & "%</div>"
+			& "<div style='font-size:12px;color:#6B7280;'>€" & FORMAT(PeakVol / 1000000, "#,##0.0") & "M during 09h–12h &amp; 14h–17h UTC</div>"
+			& "</div>"
+			& "<div class='kpi-card' style='border-top:3px solid #2B5B9E;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Digital Channel Share</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Digital Share · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#2B5B9E;'>01</b> Combined share of <b>Web Portal, Mobile App &amp; API</b>.</div><div><b style='color:#2B5B9E;'>02</b> Target <b style='color:#2B5B9E;'>80%+ digital adoption</b> by migrating Private Desk routine orders.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(DigShare, "0.0") & "%</div>"
+			& "<div style='font-size:12px;color:#6B7280;'>€" & FORMAT(DigVol / 1000000, "#,##0.0") & "M via Web, Mobile &amp; API</div>"
+			& "</div>"
+			& "<div class='kpi-card' style='border-top:3px solid #B4C6E7;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Settlement Completion Rate</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Completion · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#2B5B9E;'>01</b> Completed Transactions / Total Submitted Orders.</div><div><b style='color:#2B5B9E;'>02</b> Reduce <b style='color:#C00000;'>8.9% non-completed</b> friction (see Page 3).</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(CompRate, "0.0") & "%</div>"
+			& "<div style='font-size:12px;color:#6B7280;'>" & FORMAT(CompCnt, "#,##0") & " of " & FORMAT(TotCnt, "#,##0") & " total transactions</div>"
+			& "</div>"
+			& "</div>"
+		displayFolder: 07. HTML - Page 2
+		lineageTag: 02f8c4c7-84a5-4e53-82f4-df0d57ad9e3d
+
+	measure HTML_P2_Hourly_Profile =
+			VAR PeakShare = [Peak-Hour Volume Share (%)] * 100
+			VAR HoursTbl =
+			    ADDCOLUMNS(
+			        VALUES(fact_transactions[txn_hour]),
+			        "@Vol", CALCULATE([Net Transaction Volume (EUR)])
+			    )
+			VAR MaxVol = MAXX(HoursTbl, [@Vol])
+			VAR SafeMax = IF(MaxVol <= 0, 1, MaxVol)
+			VAR BarsSvg =
+			    CONCATENATEX(
+			        HoursTbl,
+			        VAR h = fact_transactions[txn_hour]
+			        VAR v = [@Vol]
+			        VAR isPeak = (h >= 9 && h <= 11) || (h >= 14 && h <= 16)
+			        VAR x = 32 + h * 44
+			        VAR barH = ROUND(DIVIDE(v, SafeMax, 0) * 140, 0)
+			        VAR y = 172 - barH
+			        VAR fillCol = IF(isPeak, "#2B5B9E", "#D1D5DB")
+			        VAR showLbl = (v = MaxVol)
+			        VAR showTick = (h = 0 || h = 3 || h = 6 || h = 9 || h = 12 || h = 15 || h = 18 || h = 21 || h = 23)
+			        RETURN
+			        "<rect x='" & x & "' y='" & y & "' width='32' height='" & barH & "' rx='3' fill='" & fillCol & "'/>"
+			        & IF(showLbl,
+			            "<text x='" & (x + 16) & "' y='" & (y - 6) & "' text-anchor='middle' font-size='12' font-weight='700' fill='#2B5B9E'>€" & FORMAT(v / 1000000, "0.0") & "M</text>",
+			            ""
+			        )
+			        & IF(showTick,
+			            "<text x='" & (x + 16) & "' y='192' text-anchor='middle' font-size='11.5' fill='" & IF(isPeak, "#2B5B9E", "#6B7280") & "' font-weight='" & IF(isPeak, "700", "400") & "'>" & FORMAT(h, "00") & "h</text>",
+			            ""
+			        ),
+			        "",
+			        fact_transactions[txn_hour], ASC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:340px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.25;'><span style='color:#2B5B9E;'>" & FORMAT(PeakShare, "0.0") & "% of volume</span> executes during peak windows (09h–12h &amp; 14h–17h UTC)</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span>Schedule <b style='color:#2B5B9E;'>infrastructure auto-scaling</b> for 09h–12h &amp; 14h–17h UTC.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Restrict <b style='color:#2B5B9E;'>maintenance windows</b> to 20h–05h UTC (&lt;5% of daily volume).</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:2px 0 8px;'>Net transaction volume (EUR) by UTC hour · Shaded bands highlight operational peak hours</div>"
+			& "<svg viewBox='0 0 1120 202' style='width:100%;max-height:320px;height:auto;display:block;'>"
+			& "<rect x='422' y='16' width='132' height='158' rx='4' fill='#EFF4FB'/>"
+			& "<rect x='642' y='16' width='132' height='158' rx='4' fill='#EFF4FB'/>"
+			& "<text x='488' y='12' text-anchor='middle' font-size='11' font-weight='700' fill='#2B5B9E'>Morning Peak (09h–12h)</text>"
+			& "<text x='708' y='12' text-anchor='middle' font-size='11' font-weight='700' fill='#2B5B9E'>Afternoon Peak (14h–17h)</text>"
+			& BarsSvg
+			& "</svg>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>10:00 UTC is the busiest hour (€45.3M), matching European market open overlap.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean</span>"
+			& "</div></div>"
+		displayFolder: 07. HTML - Page 2
+		lineageTag: 6b931115-8932-49cb-bde4-818cc59191c9
+
+	measure HTML_P2_Channel_Mix =
+			VAR TotalVol = [Net Transaction Volume (EUR)]
+			VAR ChanTbl =
+			    ADDCOLUMNS(
+			        VALUES(fact_transactions[channel]),
+			        "@Vol", CALCULATE([Net Transaction Volume (EUR)])
+			    )
+			VAR RankedTbl =
+			    ADDCOLUMNS(
+			        ChanTbl,
+			        "@Rank", RANKX(ChanTbl, [@Vol], , DESC, DENSE)
+			    )
+			VAR MaxVal = MAXX(RankedTbl, [@Vol])
+			VAR SafeMax = IF(MaxVal <= 0, 1, MaxVal)
+			VAR RowsHtml =
+			    CONCATENATEX(
+			        RankedTbl,
+			        VAR Ch = fact_transactions[channel]
+			        VAR Val = [@Vol]
+			        VAR Rnk = [@Rank]
+			        VAR Pct = DIVIDE(Val, TotalVol, 0) * 100
+			        VAR BarW = ROUND(DIVIDE(Val, SafeMax, 0) * 100, 0)
+			        VAR BarColor = IF(Ch = "Unknown", "#C00000", IF(Rnk = 1, "#2B5B9E", "#B4C6E7"))
+			        VAR TextColor = IF(Ch = "Unknown", "#C00000", IF(Rnk = 1, "#1F2937", "#4B5563"))
+			        VAR FontWt = IF(Rnk = 1 || Ch = "Unknown", "700", "500")
+			        RETURN
+			        "<div style='display:grid;grid-template-columns:100px 1fr 105px;align-items:center;gap:10px;margin-bottom:8px;'>"
+			        & "<div style='font-size:12px;color:" & TextColor & ";font-weight:" & FontWt & ";text-align:right;white-space:nowrap;'>" & Ch & "</div>"
+			        & "<div style='background:#F3F4F6;border-radius:3px;height:16px;overflow:hidden;'>"
+			        & "<div style='width:" & BarW & "%;height:100%;background:" & BarColor & ";border-radius:3px;'></div>"
+			        & "</div>"
+			        & "<div style='font-size:11.5px;color:" & TextColor & ";font-weight:" & FontWt & ";font-variant-numeric:tabular-nums;'>€" & FORMAT(Val / 1000000, "#,##0.0") & "M <span style='color:#9CA3AF;font-weight:400;'>(" & FORMAT(Pct, "0.0") & "%)</span></div>"
+			        & "</div>",
+			        "",
+			        [@Vol], DESC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.25;'><span style='color:#2B5B9E;'>Web Portal</span> captures 37.2% of volume; <span style='color:#C00000;'>Unknown</span> flags a data hygiene gap</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span>Enforce <b style='color:#C00000;'>channel_id validation</b> in ETL/API ingestion for Unknown orders.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Migrate routine Private Desk transfers to <b style='color:#2B5B9E;'>Web Portal &amp; API</b> self-service.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:2px 0 10px;'>Net transaction volume (EUR) by execution channel · Sorted descending</div>"
+			& RowsHtml
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>452 completed transactions (€3.9M) still lack channel attribution.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean</span>"
+			& "</div></div>"
+		displayFolder: 07. HTML - Page 2
+		lineageTag: 39a84bf5-1c8d-4bde-b9ee-db8ece9f8eab
+
+	measure HTML_P2_Segment_Currency =
+			VAR TotalComm = [Total Commission Revenue (EUR)]
+			VAR TotalVol = [Net Transaction Volume (EUR)]
+			VAR SegTbl =
+			    ADDCOLUMNS(
+			        VALUES(dim_clients[segment]),
+			        "@Comm", CALCULATE([Total Commission Revenue (EUR)]),
+			        "@Vol", CALCULATE([Net Transaction Volume (EUR)]),
+			        "@Cnt", CALCULATE([Completed Transactions])
+			    )
+			VAR MaxSeg = MAXX(SegTbl, [@Comm])
+			VAR SafeMaxSeg = IF(MaxSeg <= 0, 1, MaxSeg)
+			VAR SegHtml =
+			    CONCATENATEX(
+			        SegTbl,
+			        VAR Seg = dim_clients[segment]
+			        VAR Comm = [@Comm]
+			        VAR Ticket = DIVIDE([@Vol], [@Cnt], 0)
+			        VAR Pct = DIVIDE(Comm, TotalComm, 0) * 100
+			        VAR BarW = ROUND(DIVIDE(Comm, SafeMaxSeg, 0) * 100, 0)
+			        VAR Col = IF(Seg = "Private", "#2B5B9E", "#B4C6E7")
+			        RETURN
+			        "<div style='display:grid;grid-template-columns:76px 1fr 145px;align-items:center;gap:10px;margin-bottom:7px;'>"
+			        & "<div style='font-size:12px;font-weight:" & IF(Seg = "Private", "700", "500") & ";color:#1F2937;text-align:right;'>" & Seg & "</div>"
+			        & "<div style='background:#F3F4F6;border-radius:3px;height:15px;overflow:hidden;'>"
+			        & "<div style='width:" & BarW & "%;height:100%;background:" & Col & ";border-radius:3px;'></div>"
+			        & "</div>"
+			        & "<div style='font-size:11px;color:#374151;font-variant-numeric:tabular-nums;'>€" & FORMAT(Comm / 1000, "#,##0") & "k (" & FORMAT(Pct, "0.0") & "%) · €" & FORMAT(Ticket / 1000, "0.0") & "k tkt</div>"
+			        & "</div>",
+			        "",
+			        [@Comm], DESC
+			    )
+			VAR CurrTbl =
+			    ADDCOLUMNS(
+			        VALUES(fact_transactions[currency]),
+			        "@Vol", CALCULATE([Net Transaction Volume (EUR)])
+			    )
+			VAR CurrBarHtml =
+			    CONCATENATEX(
+			        CurrTbl,
+			        VAR Cur = fact_transactions[currency]
+			        VAR Pct = DIVIDE([@Vol], TotalVol, 0) * 100
+			        VAR Bg = SWITCH(Cur, "EUR", "#2B5B9E", "USD", "#6B8EC2", "BRL", "#B4C6E7", "#D1D5DB")
+			        VAR TxtCol = IF(Cur = "EUR" || Cur = "USD", "#FFFFFF", "#1F2937")
+			        RETURN
+			        IF(Pct >= 4,
+			            "<div style='width:" & SUBSTITUTE(FORMAT(Pct, "0.0"), ",", ".") & "%;background:" & Bg & ";color:" & TxtCol & ";font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;height:22px;white-space:nowrap;overflow:hidden;'>" & Cur & " " & FORMAT(Pct, "0.0") & "%</div>",
+			            ""
+			        ),
+			        "",
+			        [@Vol], DESC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.25;'><span style='color:#2B5B9E;'>Private</span> clients drive 54.9% of fees; <span style='color:#4B5563;'>EUR</span> accounts for 54.8% of volume</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span>Offer <b style='color:#2B5B9E;'>FX hedging bundles</b> to Corporate accounts (€19.5k avg ticket).</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Build an <b style='color:#2B5B9E;'>Affluent-to-Private upgrade path</b> for active BRL &amp; USD traders.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:2px 0 10px;'>Commission revenue &amp; avg ticket by segment, plus 100% stacked currency mix</div>"
+			& SegHtml
+			& "<div style='font-size:10.5px;font-weight:600;color:#6B7280;margin:8px 0 5px;text-transform:uppercase;letter-spacing:0.4px;'>Currency Mix (% of Net Volume)</div>"
+			& "<div style='display:flex;width:100%;border-radius:4px;overflow:hidden;'>" & CurrBarHtml & "</div>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>Corporate clients average €19.5k per ticket vs €2.5k in Affluent.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean &amp; dim_clients</span>"
+			& "</div></div>"
+		displayFolder: 07. HTML - Page 2
+		lineageTag: 3202bb5d-b65a-4c12-9d3e-03985c6cedee
+
+	measure HTML_P3_KPIs =
+			VAR AnomCnt = [Flagged Anomalies Count]
+			VAR AnomRate = [Anomaly Rate (%)] * 100
+			VAR NonComp = [Non-Completed Transactions]
+			VAR TotCnt = [Total Transactions]
+			VAR NonCompRate = DIVIDE(NonComp, TotCnt, 0) * 100
+			RETURN
+			"<style>.kpi-card{position:relative;overflow:hidden;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 16px;}.kpi-pop{display:none;position:absolute;inset:0;background:#FFFFFF;padding:10px 16px;z-index:20;box-sizing:border-box;}.kpi-act:hover .kpi-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;padding:4px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;box-sizing:border-box;'>"
+			& "<div class='kpi-card' style='border-top:3px solid #C00000;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Flagged Anomalies</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Anomalies · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#C00000;'>01</b> Orders flagged by <b>Structuring, Off-Hour &amp; Fee Outlier</b> rules.</div><div><b style='color:#C00000;'>02</b> Route <b style='color:#C00000;'>48 Structuring cases</b> to AML queue first.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#C00000;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(AnomCnt, "#,##0") & "</div>"
+			& "<div style='font-size:12px;color:#6B7280;'>Across 3 compliance &amp; statistical rules</div>"
+			& "</div>"
+			& "<div class='kpi-card' style='border-top:3px solid #D1D5DB;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Anomaly Rate</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Anomaly Rate · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#C00000;'>01</b> Flagged Anomalies / Completed Transactions.</div><div><b style='color:#C00000;'>02</b> Monitor desks exceeding <b style='color:#C00000;'>0.50%</b> threshold via RLS.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(AnomRate, "0.00") & "%</div>"
+			& "<div style='font-size:12px;color:#6B7280;'>Share of completed transactions</div>"
+			& "</div>"
+			& "<div class='kpi-card' style='border-top:3px solid #C00000;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+			& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Non-Completed Transactions</div>"
+			& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+			& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Non-Completed · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#C00000;'>01</b> Count of <b>Pending, Reversed &amp; Failed</b> orders.</div><div><b style='color:#C00000;'>02</b> Investigate <b style='color:#C00000;'>Reversed + Failed (4.9%)</b> root causes.</div></div></div></div></div>"
+			& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(NonComp, "#,##0") & "</div>"
+			& "<div style='font-size:12px;color:#C00000;font-weight:600;'>" & FORMAT(NonCompRate, "0.0") & "% Pending, Reversed or Failed</div>"
+			& "</div>"
+			& "</div>"
+		displayFolder: 08. HTML - Page 3
+		lineageTag: 28add21d-d2a6-41dd-a331-f63769215fc2
+
+	measure HTML_P3_Anomaly_Types =
+			VAR TotalAnom = [Flagged Anomalies Count]
+			VAR AnomTbl =
+			    ADDCOLUMNS(
+			        VALUES(fact_anomalies[anomaly_type]),
+			        "@Cnt", CALCULATE(COUNTROWS(fact_anomalies))
+			    )
+			VAR RankedTbl =
+			    ADDCOLUMNS(
+			        AnomTbl,
+			        "@Rank", RANKX(AnomTbl, [@Cnt], , DESC, DENSE)
+			    )
+			VAR MaxCnt = MAXX(RankedTbl, [@Cnt])
+			VAR SafeMax = IF(MaxCnt <= 0, 1, MaxCnt)
+			VAR RowsHtml =
+			    CONCATENATEX(
+			        RankedTbl,
+			        VAR AType = fact_anomalies[anomaly_type]
+			        VAR Cnt = [@Cnt]
+			        VAR Rnk = [@Rank]
+			        VAR Pct = DIVIDE(Cnt, TotalAnom, 0) * 100
+			        VAR BarW = ROUND(DIVIDE(Cnt, SafeMax, 0) * 100, 0)
+			        VAR BarColor = IF(Rnk = 1, "#C00000", "#D1D5DB")
+			        VAR RuleDesc = SWITCH(
+			            AType,
+			            "Structuring / Smurfing", "Repeated splits just below €10k reporting threshold",
+			            "Off-Hour High-Value Spike", "Large transfers executed outside normal business hours",
+			            "Commission Rate Outlier", "Effective fee rate >2x standard product rate",
+			            "Rule-based anomaly"
+			        )
+			        RETURN
+			        "<div style='margin-bottom:9px;'>"
+			        & "<div style='display:grid;grid-template-columns:165px 1fr 82px;align-items:center;gap:10px;'>"
+			        & "<div style='font-size:12px;font-weight:" & IF(Rnk = 1, "700", "500") & ";color:" & IF(Rnk = 1, "#C00000", "#4B5563") & ";text-align:right;'>" & AType & "</div>"
+			        & "<div style='background:#F3F4F6;border-radius:3px;height:16px;overflow:hidden;'>"
+			        & "<div style='width:" & BarW & "%;height:100%;background:" & BarColor & ";border-radius:3px;'></div>"
+			        & "</div>"
+			        & "<div style='font-size:11.5px;font-weight:" & IF(Rnk = 1, "700", "500") & ";color:" & IF(Rnk = 1, "#C00000", "#4B5563") & ";font-variant-numeric:tabular-nums;'>" & Cnt & " <span style='color:#9CA3AF;font-weight:400;'>(" & FORMAT(Pct, "0.0") & "%)</span></div>"
+			        & "</div>"
+			        & "<div style='margin-left:175px;font-size:10px;color:#6B7280;margin-top:1px;'>" & RuleDesc & "</div>"
+			        & "</div>",
+			        "",
+			        [@Cnt], DESC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#C00000;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #C00000;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.25;'><span style='color:#C00000;'>Structuring / Smurfing</span> leads compliance alerts with 39.7% of cases</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#C00000' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#C00000' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#FEF2F2;padding:8px 12px;border-bottom:1px solid #FECACA;font-size:10px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#C00000;'>01</span><span>File <b style='color:#C00000;'>SAR/AML review</b> on accounts with repeated €8k–€9.9k splits within 24h.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#C00000;'>02</span><span>Add <b style='color:#C00000;'>automated fee-cap guardrails</b> to prevent Commission Rate Outliers.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:2px 0 10px;'>Flagged transactions by detection rule · fact_anomalies</div>"
+			& RowsHtml
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>All 121 alerts map directly to transaction_id for AML &amp; fee review.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_anomalies</span>"
+			& "</div></div>"
+		displayFolder: 08. HTML - Page 3
+		lineageTag: a1e1408f-b43c-438c-b5f6-be7110775d1b
+
+	measure HTML_P3_Status_Health =
+			VAR Tot = [Total Transactions]
+			VAR Comp = [Completed Transactions]
+			VAR Pend = CALCULATE(COUNTROWS(fact_transactions), fact_transactions[status] = "Pending")
+			VAR RevFail = CALCULATE(COUNTROWS(fact_transactions), fact_transactions[status] IN {"Reversed", "Failed"})
+			VAR CompPct = DIVIDE(Comp, Tot, 0) * 100
+			VAR PendPct = DIVIDE(Pend, Tot, 0) * 100
+			VAR RevFailPct = DIVIDE(RevFail, Tot, 0) * 100
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#C00000;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #C00000;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.25;'>Settlement Health: <span style='color:#C00000;'>" & FORMAT(PendPct + RevFailPct, "0.0") & "% of transactions</span> failed to complete</div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#C00000' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#C00000' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#FEF2F2;padding:8px 12px;border-bottom:1px solid #FECACA;font-size:10px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#C00000;'>01</span><span>Audit <b style='color:#C00000;'>Reversed &amp; Failed orders (4.9%)</b> by FX corridor to cut friction.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#C00000;'>02</span><span>Set <b style='color:#C00000;'>automated 24h SLA alerts</b> for Pending transactions awaiting clearing.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:2px 0 14px;'>Total transactions (" & FORMAT(Tot, "#,##0") & ") grouped into 3 settlement states · Focus on non-completed orders</div>"
+			& "<div style='display:flex;width:100%;border-radius:4px;overflow:hidden;height:32px;margin-bottom:14px;border:1px solid #E5E7EB;'>"
+			& "<div style='width:" & SUBSTITUTE(FORMAT(CompPct, "0.0"), ",", ".") & "%;background:#F3F4F6;color:#9CA3AF;font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center;'>Completed " & FORMAT(CompPct, "0.0") & "%</div>"
+			& "<div style='width:" & SUBSTITUTE(FORMAT(PendPct, "0.0"), ",", ".") & "%;background:#D1D5DB;color:#4B5563;font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;'>" & FORMAT(PendPct, "0.0") & "%</div>"
+			& "<div style='width:" & SUBSTITUTE(FORMAT(RevFailPct, "0.0"), ",", ".") & "%;background:#C00000;color:#FFFFFF;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;'>" & FORMAT(RevFailPct, "0.0") & "%</div>"
+			& "</div>"
+			& "<div style='display:flex;gap:20px;font-size:11.5px;color:#4B5563;margin-bottom:4px;'>"
+			& "<span><span style='display:inline-block;width:10px;height:10px;background:#F3F4F6;border:1px solid #D1D5DB;border-radius:2px;margin-right:5px;'></span><span style='color:#9CA3AF;'>Completed: " & FORMAT(Comp, "#,##0") & "</span></span>"
+			& "<span><span style='display:inline-block;width:10px;height:10px;background:#D1D5DB;border-radius:2px;margin-right:5px;'></span><b>Pending:</b> " & FORMAT(Pend, "#,##0") & "</span>"
+			& "<span style='color:#C00000;'><span style='display:inline-block;width:10px;height:10px;background:#C00000;border-radius:2px;margin-right:5px;'></span><b>Reversed + Failed:</b> " & FORMAT(RevFail, "#,##0") & "</span>"
+			& "</div>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>2,454 orders (4.9%) were Reversed or Failed; 1,969 (4.0%) remain Pending.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean</span>"
+			& "</div></div>"
+		displayFolder: 08. HTML - Page 3
+		lineageTag: 9885e81a-a19e-42e5-8aa9-fae01d2f2dab
+
+	measure HTML_P3_Anomaly_Table =
+			VAR TopAnom =
+			    TOPN(
+			        8,
+			        fact_anomalies,
+			        fact_anomalies[amount_eur], DESC
+			    )
+			VAR RowsHtml =
+			    CONCATENATEX(
+			        TopAnom,
+			        VAR TxId = fact_anomalies[transaction_id]
+			        VAR Dt = FORMAT(fact_anomalies[txn_date], "yyyy-mm-dd")
+			        VAR Hr = FORMAT(fact_anomalies[txn_hour], "00") & ":00"
+			        VAR Cat = fact_anomalies[category]
+			        VAR Ch = fact_anomalies[channel]
+			        VAR Amt = fact_anomalies[amount_eur]
+			        VAR EffR = fact_anomalies[effective_rate] * 100
+			        VAR AType = fact_anomalies[anomaly_type]
+			        VAR IsUrgent = (AType = "Structuring / Smurfing")
+			        VAR RuleCol = IF(IsUrgent, "#C00000", "#4B5563")
+			        RETURN
+			        "<tr style='border-bottom:1px solid #F3F4F6;'>"
+			        & "<td style='padding:6px 8px;font-size:11.5px;font-family:Consolas,monospace;color:#1F2937;font-weight:600;'>" & TxId & "</td>"
+			        & "<td style='padding:6px 8px;font-size:11.5px;color:#6B7280;font-variant-numeric:tabular-nums;'>" & Dt & " · " & Hr & "</td>"
+			        & "<td style='padding:6px 8px;font-size:11.5px;color:#1F2937;'>" & Cat & "</td>"
+			        & "<td style='padding:6px 8px;font-size:11.5px;color:#6B7280;'>" & Ch & "</td>"
+			        & "<td style='padding:6px 8px;font-size:11.5px;font-weight:" & IF(IsUrgent, "700", "500") & ";color:" & RuleCol & ";'>"
+			        & "<span style='display:inline-block;width:7px;height:7px;border-radius:50%;background:" & IF(IsUrgent, "#C00000", "#9CA3AF") & ";margin-right:6px;'></span>" & AType
+			        & "</td>"
+			        & "<td style='padding:6px 8px;font-size:11.5px;text-align:right;font-weight:700;color:#1F2937;font-variant-numeric:tabular-nums;'>€" & FORMAT(Amt, "#,##0") & "</td>"
+			        & "<td style='padding:6px 8px;font-size:11.5px;text-align:right;color:#6B7280;font-variant-numeric:tabular-nums;'>" & FORMAT(EffR, "0.00") & "%</td>"
+			        & "</tr>",
+			        "",
+			        fact_anomalies[amount_eur], DESC
+			    )
+			RETURN
+			"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#C00000;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:340px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #C00000;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+			& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 18px;box-sizing:border-box;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+			& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.25;'>Top flagged transactions prioritized for <span style='color:#C00000;'>compliance review</span></div>"
+			& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#C00000' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#C00000' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#FEF2F2;padding:8px 12px;border-bottom:1px solid #FECACA;font-size:10px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#C00000;'>01</span><span>Require <b style='color:#C00000;'>advisor sign-off</b> for Off-Hour High-Value Spikes prior to settlement.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#C00000;'>02</span><span>Export TXN IDs to the <b style='color:#C00000;'>AML case queue</b> for KYC verification.</span></div></div></div></div>"
+			& "</div>"
+			& "<div style='font-size:11.5px;color:#6B7280;margin:2px 0 8px;'>Top 8 flagged records by EUR amount · Dynamic to active slicers</div>"
+			& "<table style='width:100%;border-collapse:collapse;'>"
+			& "<thead><tr style='border-bottom:1px solid #E5E7EB;'>"
+			& "<th style='text-align:left;padding:5px 8px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>TXN ID</th>"
+			& "<th style='text-align:left;padding:5px 8px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>UTC Time</th>"
+			& "<th style='text-align:left;padding:5px 8px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Category</th>"
+			& "<th style='text-align:left;padding:5px 8px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Channel</th>"
+			& "<th style='text-align:left;padding:5px 8px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Rule Flag</th>"
+			& "<th style='text-align:right;padding:5px 8px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Amount (EUR)</th>"
+			& "<th style='text-align:right;padding:5px 8px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Fee %</th>"
+			& "</tr></thead><tbody>"
+			& RowsHtml
+			& "</tbody></table>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid #F3F4F6;'>"
+			& "<span style='font-size:11px;color:#374151;'>Red dot highlights Structuring / Smurfing alerts; use slicers to filter by desk or date.</span>"
+			& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_anomalies</span>"
+			& "</div></div>"
+		displayFolder: 08. HTML - Page 3
+		lineageTag: 87cf14eb-8fe4-41c3-9c9b-b705b461b31d
+
+	measure HTML_Header_P1 =
+			"<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border-bottom:1px solid #EAECEF;padding:4px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;box-sizing:border-box;'>"
+			& "<div style='border-left:3px solid #2B5B9E;padding-left:10px;'>"
+			& "<div style='font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.8px;'>Fintech Transactions Analytics</div>"
+			& "<div style='font-size:18px;font-weight:700;color:#1F2937;line-height:1.2;'>Executive Overview</div>"
+			& "</div>"
+			& "<div title='EXECUTIVE RECOMMENDATIONS — PAGE 1&#10;&#10;01. Scale Wealth Advisory cross-sell to high-volume FX &amp; Equity clients.&#10;02. Replicate Wealth Core &amp; Digital Private playbooks on lagging desks.&#10;03. Assign dedicated retention perks to Top 10 Private clients (21.2% of fees).' style='display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #EAECEF;border-left:3px solid #2B5B9E;border-radius:6px;padding:6px 12px;cursor:help;max-width:680px;'>"
+			& "<svg width='14' height='14' viewBox='0 0 16 16' fill='none' style='flex-shrink:0;'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>"
+			& "<div style='font-size:11px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'><span style='font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.4px;margin-right:6px;'>Next Step</span>Expand <b style='color:#2B5B9E;'>Wealth Advisory</b> cross-sell &amp; protect <b style='color:#2B5B9E;'>Top 10</b> accounts</div>"
+			& "</div>"
+			& "</div>"
+		displayFolder: 09. HTML - Headers
+		lineageTag: 8353b585-6c23-49da-ba35-4ec53dd095be
+
+	measure HTML_Header_P2 =
+			"<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border-bottom:1px solid #EAECEF;padding:4px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;box-sizing:border-box;'>"
+			& "<div style='border-left:3px solid #2B5B9E;padding-left:10px;'>"
+			& "<div style='font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.8px;'>Fintech Transactions Analytics</div>"
+			& "<div style='font-size:18px;font-weight:700;color:#1F2937;line-height:1.2;'>Operational &amp; Channel Analytics</div>"
+			& "</div>"
+			& "<div title='OPERATIONAL RECOMMENDATIONS — PAGE 2&#10;&#10;01. Fix channel attribution gaps for 452 Unknown transactions (€3.9M).&#10;02. Align desk staffing &amp; API liquidity to 09h–12h &amp; 14h–17h UTC peak windows.&#10;03. Promote Corporate self-service adoption via API &amp; Web Portal.' style='display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #EAECEF;border-left:3px solid #2B5B9E;border-radius:6px;padding:6px 12px;cursor:help;max-width:680px;'>"
+			& "<svg width='14' height='14' viewBox='0 0 16 16' fill='none' style='flex-shrink:0;'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>"
+			& "<div style='font-size:11px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'><span style='font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.4px;margin-right:6px;'>Next Step</span>Fix <b style='color:#C00000;'>Unknown</b> channel tracking &amp; scale <b style='color:#2B5B9E;'>09h–17h</b> peak capacity</div>"
+			& "</div>"
+			& "</div>"
+		displayFolder: 09. HTML - Headers
+		lineageTag: 451eb452-8831-4d15-9ec0-d5f88be35cba
+
+	measure HTML_Header_P3 =
+			"<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border-bottom:1px solid #EAECEF;padding:4px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;box-sizing:border-box;'>"
+			& "<div style='border-left:3px solid #C00000;padding-left:10px;'>"
+			& "<div style='font-size:10px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.8px;'>Fintech Transactions Analytics · Compliance</div>"
+			& "<div style='font-size:18px;font-weight:700;color:#1F2937;line-height:1.2;'>Risk &amp; Anomaly Monitoring</div>"
+			& "</div>"
+			& "<div title='COMPLIANCE RECOMMENDATIONS — PAGE 3&#10;&#10;01. Prioritize AML review of 48 Structuring / Smurfing splits (&lt;€10k threshold).&#10;02. Enforce dual-approval for off-hour high-value spikes (38 alerts).&#10;03. Investigate root causes of 8.9% non-completed settlements (4,423 orders).' style='display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid #EAECEF;border-left:3px solid #C00000;border-radius:6px;padding:6px 12px;cursor:help;max-width:680px;'>"
+			& "<svg width='14' height='14' viewBox='0 0 16 16' fill='none' style='flex-shrink:0;'><circle cx='8' cy='8' r='7' stroke='#C00000' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#C00000' stroke-width='1.6' stroke-linecap='round'/></svg>"
+			& "<div style='font-size:11px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'><span style='font-size:10px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.4px;margin-right:6px;'>Next Step</span>Audit <b style='color:#C00000;'>48 Structuring splits</b> &amp; review <b style='color:#C00000;'>8.9%</b> non-completed orders</div>"
+			& "</div>"
+			& "</div>"
+		displayFolder: 09. HTML - Headers
+		lineageTag: 7579fb67-b495-4db3-b416-cb57c65b14e5
+
+	column Placeholder
+		lineageTag: a82d123f-a99c-478a-bbae-fa5c4f3116d8
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Placeholder", BLANK())
+

@@ -1,0 +1,20 @@
+relationship fact_transactions_txn_date_dim_date_Date
+	fromColumn: fact_transactions.txn_date
+	toColumn: dim_date.Date
+
+relationship fact_transactions_client_id_dim_clients_client_id
+	fromColumn: fact_transactions.client_id
+	toColumn: dim_clients.client_id
+
+relationship fact_transactions_advisor_id_dim_advisors_advisor_id
+	fromColumn: fact_transactions.advisor_id
+	toColumn: dim_advisors.advisor_id
+
+relationship fact_transactions_product_id_dim_products_product_id
+	fromColumn: fact_transactions.product_id
+	toColumn: dim_products.product_id
+
+relationship fact_anomalies_transaction_id_fact_transactions_transaction_id
+	fromColumn: fact_anomalies.transaction_id
+	toColumn: fact_transactions.transaction_id
+

@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Large local databases (keep schema/scripts, regenerate via python/)
+*.duckdb
+*.duckdb.wal

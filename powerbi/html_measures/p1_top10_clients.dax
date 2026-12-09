@@ -1,0 +1,57 @@
+HTML_P1_Top10_Clients =
+VAR TotalComm = [Total Commission Revenue (EUR)]
+VAR Top10Share = [Top 10 Clients Share (%)] * 100
+VAR TopClients =
+    TOPN(
+        10,
+        ADDCOLUMNS(
+            SUMMARIZE(dim_clients, dim_clients[client_name], dim_clients[segment]),
+            "@Comm", CALCULATE([Total Commission Revenue (EUR)]),
+            "@Vol", CALCULATE([Net Transaction Volume (EUR)])
+        ),
+        [@Comm], DESC
+    )
+VAR MaxComm = MAXX(TopClients, [@Comm])
+VAR SafeMax = IF(MaxComm <= 0, 1, MaxComm)
+VAR RowsHtml =
+    CONCATENATEX(
+        TopClients,
+        VAR CName = dim_clients[client_name]
+        VAR Seg = dim_clients[segment]
+        VAR Comm = [@Comm]
+        VAR BarW = ROUND(DIVIDE(Comm, SafeMax, 0) * 100, 0)
+        VAR IsTop1 = (Comm = MaxComm)
+        RETURN
+        "<tr style='border-bottom:1px solid #F3F4F6;'>"
+        & "<td style='padding:5px 6px;font-size:11.5px;color:#1F2937;font-weight:" & IF(IsTop1, "700", "500") & ";'>" & CName & "</td>"
+        & "<td style='padding:5px 6px;font-size:10.5px;color:#6B7280;'>" & Seg & "</td>"
+        & "<td style='padding:5px 6px;width:36%;'>"
+        & "<div style='background:#F3F4F6;height:10px;border-radius:2px;overflow:hidden;'>"
+        & "<div style='width:" & BarW & "%;height:100%;background:" & IF(IsTop1, "#2B5B9E", "#8FAADC") & ";'></div>"
+        & "</div></td>"
+        & "<td style='padding:5px 6px;font-size:11.5px;text-align:right;font-weight:" & IF(IsTop1, "700", "500") & ";color:" & IF(IsTop1, "#2B5B9E", "#1F2937") & ";font-variant-numeric:tabular-nums;'>€" & FORMAT(Comm / 1000, "#,##0.0") & "k</td>"
+        & "</tr>",
+        "",
+        [@Comm], DESC
+    )
+RETURN
+"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:16px 18px;box-sizing:border-box;'>"
+& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.3;'>The <span style='color:#2B5B9E;'>top 10 clients</span> generate " & FORMAT(Top10Share, "0.0") & "% of total commission revenue</div>"
+& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span>Mitigate <b style='color:#2B5B9E;'>concentration risk</b>: Marta Teixeira alone represents 5.2% of total fees.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Set <b style='color:#2B5B9E;'>quarterly executive check-ins</b> for Top 10 Private &amp; Corporate accounts.</span></div></div></div></div>"
+& "</div>"
+& "<div style='font-size:11.5px;color:#6B7280;margin:3px 0 10px;'>Ranked by commission revenue (EUR) · Dynamic to active slicers</div>"
+& "<table style='width:100%;border-collapse:collapse;'>"
+& "<thead><tr style='border-bottom:1px solid #E5E7EB;'>"
+& "<th style='text-align:left;padding:4px 6px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Client</th>"
+& "<th style='text-align:left;padding:4px 6px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Segment</th>"
+& "<th style='text-align:left;padding:4px 6px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Relative Share</th>"
+& "<th style='text-align:right;padding:4px 6px;font-size:10px;color:#9CA3AF;text-transform:uppercase;'>Commission</th>"
+& "</tr></thead><tbody>"
+& RowsHtml
+& "</tbody></table>"
+& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #F3F4F6;'>"
+& "<span style='font-size:11px;color:#374151;'>8 of the top 10 accounts belong to the Private Banking segment.</span>"
+& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean &amp; dim_clients</span>"
+& "</div></div>"

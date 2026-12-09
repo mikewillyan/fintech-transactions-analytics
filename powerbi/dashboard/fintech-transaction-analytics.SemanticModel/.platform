@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "fintech-transaction-analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "de8a7440-791c-4441-8f41-b394ab8a6573"
+  }
+}

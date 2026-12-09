@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "fintech-transaction-analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7bcc5d0f-fee0-4e8a-bcbe-ab45d50b1612"
+  }
+}

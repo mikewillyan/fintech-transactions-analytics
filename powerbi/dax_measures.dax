@@ -1,0 +1,121 @@
+// ============================================================================
+// Power BI DAX Measures — Financial Transactions, Commissions & Anomalies
+// Model: Star Schema (fact_transactions -> dim_clients, dim_advisors, dim_products, dim_date)
+// ============================================================================
+
+// 1. Core KPIs
+Net Transaction Volume (EUR) =
+CALCULATE(
+    SUM(fact_transactions[amount_eur]),
+    fact_transactions[status] = "Completed"
+)
+
+Total Commission Revenue (EUR) =
+CALCULATE(
+    SUM(fact_transactions[commission_eur]),
+    fact_transactions[status] = "Completed"
+)
+
+Total Transactions =
+COUNTROWS(fact_transactions)
+
+Completed Transactions =
+CALCULATE(
+    COUNTROWS(fact_transactions),
+    fact_transactions[status] = "Completed"
+)
+
+Non-Completed Transactions =
+[Total Transactions] - [Completed Transactions]
+
+Completion Rate (%) =
+DIVIDE(
+    [Completed Transactions],
+    [Total Transactions],
+    0
+)
+
+Average Ticket (EUR) =
+DIVIDE(
+    [Net Transaction Volume (EUR)],
+    [Completed Transactions],
+    0
+)
+
+Effective Commission Rate (%) =
+DIVIDE(
+    [Total Commission Revenue (EUR)],
+    [Net Transaction Volume (EUR)],
+    0
+)
+
+// 2. Time Intelligence (MoM)
+Commission Revenue PM =
+CALCULATE(
+    [Total Commission Revenue (EUR)],
+    DATEADD(dim_date[Date], -1, MONTH)
+)
+
+Commission MoM Growth (%) =
+VAR PrevMonth = [Commission Revenue PM]
+RETURN
+DIVIDE(
+    [Total Commission Revenue (EUR)] - PrevMonth,
+    PrevMonth,
+    BLANK()
+)
+
+// 3. Peak-Hour & Channel Analysis
+Peak-Hour Volume (EUR) =
+CALCULATE(
+    [Net Transaction Volume (EUR)],
+    fact_transactions[is_peak_hour] = TRUE()
+)
+
+Peak-Hour Volume Share (%) =
+DIVIDE([Peak-Hour Volume (EUR)], [Net Transaction Volume (EUR)], 0)
+
+Digital Channel Volume (EUR) =
+CALCULATE(
+    [Net Transaction Volume (EUR)],
+    fact_transactions[channel] IN {"Web Portal", "Mobile App", "API"}
+)
+
+Digital Channel Share (%) =
+DIVIDE([Digital Channel Volume (EUR)], [Net Transaction Volume (EUR)], 0)
+
+// 4. Dynamic Top-N Ranking (Clients)
+Client Revenue Rank =
+RANKX(
+    ALLSELECTED(dim_clients[client_name]),
+    [Total Commission Revenue (EUR)],
+    ,
+    DESC,
+    DENSE
+)
+
+Top 10 Clients Commission (EUR) =
+CALCULATE(
+    [Total Commission Revenue (EUR)],
+    KEEPFILTERS(
+        TOPN(10, ALLSELECTED(dim_clients[client_name]), [Total Commission Revenue (EUR)], DESC)
+    )
+)
+
+Top 10 Clients Share (%) =
+DIVIDE(
+    [Top 10 Clients Commission (EUR)],
+    [Total Commission Revenue (EUR)],
+    0
+)
+
+// 5. Anomaly & Governance Metrics
+Flagged Anomalies Count =
+COUNTROWS(fact_anomalies)
+
+Anomaly Rate (%) =
+DIVIDE(
+    [Flagged Anomalies Count],
+    [Completed Transactions],
+    0
+)

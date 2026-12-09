@@ -1,0 +1,47 @@
+table dim_date
+	lineageTag: c3c64ac0-d0e5-4d4c-807d-c9350d860747
+	dataCategory: Time
+
+	column Date
+		isUnique
+		lineageTag: d497c45c-96c4-4c0b-9ec0-171fde328d0a
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		lineageTag: 0647ace1-58bd-44b7-884f-923de23cb318
+		isNameInferred
+		sourceColumn: [Year]
+
+	column MonthNo
+		lineageTag: 60ef81c4-ac81-44bc-8ed7-63610193bd9b
+		isNameInferred
+		sourceColumn: [MonthNo]
+
+	column Month
+		lineageTag: 0f3f2026-0e4c-4458-bc40-841d95a262eb
+		isNameInferred
+		sourceColumn: [Month]
+
+	column YearMonth
+		lineageTag: ba91fc80-0636-4078-a970-96321569f7d7
+		isNameInferred
+		sourceColumn: [YearMonth]
+
+	column Quarter
+		lineageTag: a8c6f12a-c5b6-40d1-8b3d-b76507876ed4
+		isNameInferred
+		sourceColumn: [Quarter]
+
+	partition dim_date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    CALENDAR(DATE(2025, 1, 1), DATE(2025, 12, 31)),
+				    "Year", YEAR([Date]),
+				    "MonthNo", MONTH([Date]),
+				    "Month", FORMAT([Date], "MMM"),
+				    "YearMonth", FORMAT([Date], "YYYY-MM"),
+				    "Quarter", "Q" & FORMAT([Date], "Q")
+				)
+

@@ -1,0 +1,46 @@
+transaction_id,transaction_timestamp,client_id,advisor_id,product_id,channel,currency,amount_local,fx_rate_to_eur,amount_eur,commission_eur,status,txn_date,txn_hour,is_peak_hour,quarantine_reason
+TXN-011876,2025-10-12 12:10:07,CLT-0686,ADV-010,PRD-04,Mobile App,EUR,-21904.4,1.0014,-21935.07,101.0,Completed,2025-10-12,12,False,Non-positive transaction amount
+TXN-035705,2025-10-21 08:53:29,CLT-0226,ADV-002,PRD-06,Web Portal,EUR,-20684.96,0.9813,-20298.15,99.13,Completed,2025-10-21,8,False,Non-positive transaction amount
+TXN-031295,2025-05-24 10:52:40,CLT-0003,ADV-015,PRD-10,Web Portal,EUR,-5260.94,1.002,-5271.46,77.52,Completed,2025-05-24,10,True,Non-positive transaction amount
+TXN-012754,2025-02-26 12:02:36,CLT-0785,ADV-012,PRD-06,Mobile App,EUR,-18568.64,1.0007,-18581.64,78.14,Reversed,2025-02-26,12,False,Non-positive transaction amount
+TXN-035189,2025-05-28 16:34:11,CLT-0605,ADV-003,PRD-05,Mobile App,EUR,-13678.41,0.9925,-13575.82,34.65,Completed,2025-05-28,16,True,Non-positive transaction amount
+TXN-048885,2025-06-20 09:57:28,CLT-0765,ADV-027,PRD-04,Web Portal,EUR,-1422.66,1.0001,-1422.8,6.44,Completed,2025-06-20,9,True,Non-positive transaction amount
+TXN-000912,2025-07-28 14:11:15,CLT-0535,ADV-030,PRD-01,Web Portal,EUR,-43415.21,1.0083,-43775.56,179.3,Failed,2025-07-28,14,True,Non-positive transaction amount
+TXN-018795,2025-10-02 08:11:16,CLT-0384,ADV-018,PRD-04,Web Portal,EUR,-2516.97,0.9916,-2495.83,9.14,Completed,2025-10-02,8,False,Non-positive transaction amount
+TXN-002994,2025-10-11 19:11:26,CLT-0703,ADV-003,PRD-05,Private Desk,EUR,-7127.98,0.9865,-7031.75,19.32,Completed,2025-10-11,19,False,Non-positive transaction amount
+TXN-039819,2025-07-09 13:42:12,CLT-0702,ADV-019,PRD-05,Web Portal,EUR,-1760.29,1.0,-1760.29,3.6,Completed,2025-07-09,13,False,Non-positive transaction amount
+TXN-046675,2025-12-18 11:39:00,CLT-0654,ADV-009,PRD-04,Private Desk,GBP,-907.02,1.1558,-1048.33,4.01,Completed,2025-12-18,11,True,Non-positive transaction amount
+TXN-039737,2025-11-28 11:42:19,CLT-0286,ADV-025,PRD-08,Private Desk,USD,-1931.21,0.9172,-1771.31,18.86,Completed,2025-11-28,11,True,Non-positive transaction amount
+TXN-037116,2025-04-26 17:36:04,CLT-0394,ADV-002,PRD-01,API,USD,-3095.48,0.9154,-2833.6,9.7,Completed,2025-04-26,17,False,Non-positive transaction amount
+TXN-018037,2025-07-04 05:37:08,CLT-0320,ADV-033,PRD-10,Web Portal,EUR,-744.77,1.0078,-750.58,9.22,Completed,2025-07-04,5,False,Non-positive transaction amount
+TXN-000048,2025-07-12 16:05:31,CLT-0620,ADV-002,PRD-09,Web Portal,USD,-1932.21,0.9128,-1763.72,20.16,Completed,2025-07-12,16,True,Non-positive transaction amount
+TXN-000784,2025-11-11 09:05:51,CLT-0621,ADV-017,PRD-02,Mobile App,GBP,-2499.1,1.1664,-2914.95,15.91,Completed,2025-11-11,9,True,Non-positive transaction amount
+TXN-020845,2025-10-22 13:46:11,CLT-0706,ADV-032,PRD-01,Mobile App,EUR,-15618.22,1.02,-15930.58,52.41,Completed,2025-10-22,13,False,Non-positive transaction amount
+TXN-049458,2025-06-12 13:53:15,CLT-0686,ADV-010,PRD-03,Mobile App,EUR,-4626.28,0.984,-4552.26,17.34,Completed,2025-06-12,13,False,Non-positive transaction amount
+TXN-009457,2025-11-07 22:21:50,CLT-0491,ADV-029,PRD-10,Private Desk,USD,-4205.48,0.9296,-3909.41,52.66,Completed,2025-11-07,22,False,Non-positive transaction amount
+TXN-024560,2025-01-13 14:49:16,CLT-0105,ADV-034,PRD-02,Private Desk,USD,-10451.19,0.9166,-9579.56,50.49,Completed,2025-01-13,14,True,Non-positive transaction amount
+TXN-012012,2025-08-07 15:33:16,CLT-0613,ADV-006,PRD-04,Web Portal,USD,-3892.57,0.9215,-3587.0,16.46,Completed,2025-08-07,15,True,Non-positive transaction amount
+TXN-024869,2025-08-22 06:47:54,CLT-0676,ADV-014,PRD-01,API,USD,-3700.72,0.9331,-3453.14,11.76,Completed,2025-08-22,6,False,Non-positive transaction amount
+TXN-030618,2025-01-11 06:55:53,CLT-0093,ADV-001,PRD-10,Web Portal,EUR,-2002.01,0.9747,-1951.36,30.93,Completed,2025-01-11,6,False,Non-positive transaction amount
+TXN-047362,2025-11-17 14:07:47,CLT-0011,ADV-034,PRD-02,Web Portal,USD,-21456.67,0.9166,-19667.18,105.82,Completed,2025-11-17,14,True,Non-positive transaction amount
+TXN-011717,2025-03-02 09:01:34,CLT-0739,ADV-003,PRD-05,Mobile App,GBP,-4077.23,1.1894,-4849.46,13.26,Completed,2025-03-02,9,True,Non-positive transaction amount
+TXN-008646,2025-06-12 15:04:31,CLT-0135,ADV-025,PRD-01,API,USD,-14308.18,0.9271,-13265.11,48.18,Completed,2025-06-12,15,True,Non-positive transaction amount
+TXN-043930,2025-08-10 10:35:18,CLT-0413,ADV-011,PRD-08,Web Portal,EUR,-18344.53,1.0037,-18412.4,202.72,Completed,2025-08-10,10,True,Non-positive transaction amount
+TXN-010307,2025-12-10 09:46:30,CLT-0003,ADV-015,PRD-06,Web Portal,BRL,-33514.93,0.1735,-5814.84,24.97,Completed,2025-12-10,9,True,Non-positive transaction amount
+TXN-024957,2025-02-26 10:57:50,CLT-0320,ADV-033,PRD-03,Mobile App,BRL,-4959.0,0.1734,-859.89,3.7,Completed,2025-02-26,10,True,Non-positive transaction amount
+TXN-011413,2025-06-06 12:34:33,CLT-0542,ADV-020,PRD-04,Private Desk,EUR,-1301.67,1.0018,-1304.01,5.61,Completed,2025-06-06,12,False,Non-positive transaction amount
+TXN-029282,2025-08-15 10:17:29,CLT-0747,ADV-006,PRD-09,Web Portal,EUR,-1105.71,0.9911,-1095.87,11.9,Completed,2025-08-15,10,True,Non-positive transaction amount
+TXN-004755,2025-09-13 11:06:11,CLT-0634,ADV-026,PRD-03,Mobile App,EUR,-3003.55,1.0186,-3059.42,13.03,Completed,2025-09-13,11,True,Non-positive transaction amount
+TXN-021304,2025-07-26 10:37:22,CLT-0400,ADV-013,PRD-02,Mobile App,USD,-2710.24,0.9216,-2497.76,12.74,Completed,2025-07-26,10,True,Non-positive transaction amount
+TXN-047666,2025-06-08 15:29:55,CLT-0686,ADV-010,PRD-01,Web Portal,BRL,-36534.4,0.1724,-6298.53,20.86,Completed,2025-06-08,15,True,Non-positive transaction amount
+TXN-036860,2025-12-26 08:04:02,CLT-0613,ADV-006,PRD-04,Mobile App,GBP,-10382.06,1.1563,-12004.78,53.74,Completed,2025-12-26,8,False,Non-positive transaction amount
+TXN-012364,2025-05-28 08:09:08,CLT-0785,ADV-012,PRD-06,Web Portal,EUR,-8327.18,0.9881,-8228.09,39.96,Completed,2025-05-28,8,False,Non-positive transaction amount
+TXN-040289,2025-03-06 02:51:22,CLT-0367,ADV-028,PRD-08,Mobile App,EUR,-7059.72,1.0091,-7123.96,87.26,Completed,2025-03-06,2,False,Non-positive transaction amount
+TXN-046910,2025-08-18 05:35:14,CLT-0565,ADV-019,PRD-04,Web Portal,EUR,-10797.99,1.0026,-10826.06,44.33,Completed,2025-08-18,5,False,Non-positive transaction amount
+TXN-038170,2025-05-08 08:51:35,CLT-0135,ADV-025,PRD-02,Private Desk,BRL,-93779.05,0.1699,-15933.06,86.0,Completed,2025-05-08,8,False,Non-positive transaction amount
+TXN-045808,2025-10-23 10:28:44,CLT-0605,ADV-003,PRD-02,API,BRL,-30145.9,0.1745,-5260.46,29.13,Completed,2025-10-23,10,True,Non-positive transaction amount
+TXN-019938,2025-12-30 11:44:36,CLT-0006,ADV-019,PRD-01,Private Desk,EUR,-789.28,0.996,-786.12,2.87,Completed,2025-12-30,11,True,Non-positive transaction amount
+TXN-019163,2025-05-27 05:30:23,CLT-0052,ADV-013,PRD-04,Web Portal,EUR,-1235.6,1.0103,-1248.33,4.97,Completed,2025-05-27,5,False,Non-positive transaction amount
+TXN-035924,2025-12-08 16:25:31,CLT-0003,ADV-015,PRD-04,Web Portal,USD,-9566.48,0.9265,-8863.34,35.71,Completed,2025-12-08,16,True,Non-positive transaction amount
+TXN-039578,2025-08-23 16:15:08,CLT-0506,ADV-009,PRD-03,Web Portal,EUR,-707.65,0.9889,-699.8,2.89,Completed,2025-08-23,16,True,Non-positive transaction amount
+TXN-040263,2025-09-25 15:04:23,CLT-0227,ADV-004,PRD-04,Web Portal,EUR,-2709.9,1.0006,-2711.53,13.24,Completed,2025-09-25,15,True,Non-positive transaction amount

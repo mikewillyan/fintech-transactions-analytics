@@ -1,0 +1,34 @@
+HTML_P3_KPIs =
+VAR AnomCnt = [Flagged Anomalies Count]
+VAR AnomRate = [Anomaly Rate (%)] * 100
+VAR NonComp = [Non-Completed Transactions]
+VAR TotCnt = [Total Transactions]
+VAR NonCompRate = DIVIDE(NonComp, TotCnt, 0) * 100
+RETURN
+"<style>.kpi-card{position:relative;overflow:hidden;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 16px;}.kpi-pop{display:none;position:absolute;inset:0;background:#FFFFFF;padding:10px 16px;z-index:20;box-sizing:border-box;}.kpi-act:hover .kpi-pop{display:block;}</style>"
+& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;padding:4px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;box-sizing:border-box;'>"
+& "<div class='kpi-card' style='border-top:3px solid #C00000;'>"
+& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Flagged Anomalies</div>"
+& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Anomalies · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#C00000;'>01</b> Orders flagged by <b>Structuring, Off-Hour &amp; Fee Outlier</b> rules.</div><div><b style='color:#C00000;'>02</b> Route <b style='color:#C00000;'>48 Structuring cases</b> to AML queue first.</div></div></div></div></div>"
+& "<div style='font-size:26px;font-weight:700;color:#C00000;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(AnomCnt, "#,##0") & "</div>"
+& "<div style='font-size:12px;color:#6B7280;'>Across 3 compliance &amp; statistical rules</div>"
+& "</div>"
+& "<div class='kpi-card' style='border-top:3px solid #D1D5DB;'>"
+& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Anomaly Rate</div>"
+& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Anomaly Rate · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#C00000;'>01</b> Flagged Anomalies / Completed Transactions.</div><div><b style='color:#C00000;'>02</b> Monitor desks exceeding <b style='color:#C00000;'>0.50%</b> threshold via RLS.</div></div></div></div></div>"
+& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(AnomRate, "0.00") & "%</div>"
+& "<div style='font-size:12px;color:#6B7280;'>Share of completed transactions</div>"
+& "</div>"
+& "<div class='kpi-card' style='border-top:3px solid #C00000;'>"
+& "<div style='display:flex;justify-content:space-between;align-items:center;'>"
+& "<div style='font-size:11px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:0.5px;'>Non-Completed Transactions</div>"
+& "<div class='kpi-act' style='cursor:default;'><svg width='13' height='13' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#9CA3AF' stroke-width='1.4'/><path d='M8 7v4.5M8 4.8v.4' stroke='#9CA3AF' stroke-width='1.5' stroke-linecap='round'/></svg>"
+& "<div class='kpi-pop'><div style='font-size:9.5px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;'>Non-Completed · Definition &amp; Action</div><div style='font-size:11px;color:#374151;line-height:1.4;'><div style='margin-bottom:4px;'><b style='color:#C00000;'>01</b> Count of <b>Pending, Reversed &amp; Failed</b> orders.</div><div><b style='color:#C00000;'>02</b> Investigate <b style='color:#C00000;'>Reversed + Failed (4.9%)</b> root causes.</div></div></div></div></div>"
+& "<div style='font-size:26px;font-weight:700;color:#1F2937;margin:6px 0 2px;font-variant-numeric:tabular-nums;'>" & FORMAT(NonComp, "#,##0") & "</div>"
+& "<div style='font-size:12px;color:#C00000;font-weight:600;'>" & FORMAT(NonCompRate, "0.0") & "% Pending, Reversed or Failed</div>"
+& "</div>"
+& "</div>"

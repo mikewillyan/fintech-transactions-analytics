@@ -1,0 +1,48 @@
+table dim_clients
+	lineageTag: 72d28e79-07cb-4ac9-b379-994422082b83
+
+	column client_id
+		dataType: string
+		lineageTag: ad3bff2d-b7d5-4c9e-8dfa-fbc7209be3a3
+		sourceColumn: client_id
+
+	column client_name
+		dataType: string
+		lineageTag: f0e1e496-c65e-4bf6-90ca-fb0b1ae3d371
+		sourceColumn: client_name
+
+	column segment
+		dataType: string
+		lineageTag: 3622c1f4-7d45-431b-a554-1c865c5723b4
+		sourceColumn: segment
+
+	column country
+		dataType: string
+		lineageTag: b59662ea-ccde-45ee-9455-af1e2ba54e4f
+		sourceColumn: country
+
+	column advisor_id
+		dataType: string
+		lineageTag: f033d390-2ee5-438d-a59e-93310ba8be3e
+		sourceColumn: advisor_id
+
+	column onboarding_date
+		dataType: dateTime
+		lineageTag: 4b38808d-0ffc-4e69-8ef8-59edfd2ba203
+		sourceColumn: onboarding_date
+
+	column risk_profile
+		dataType: string
+		lineageTag: f6afcd00-4d6b-46cf-94c8-c3b168b78335
+		sourceColumn: risk_profile
+
+	partition dim_clients = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Users\Mike Willyan\Videos\portfolio\fintech-transactions-analytics\data\processed\dim_clients.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"client_id", type text}, {"client_name", type text}, {"segment", type text}, {"country", type text}, {"advisor_id", type text}, {"onboarding_date", type date}, {"risk_profile", type text}}, "en-US")
+				in
+				    #"Changed Type"
+

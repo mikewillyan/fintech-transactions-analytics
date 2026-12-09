@@ -1,0 +1,113 @@
+table fact_anomalies
+	lineageTag: d676973a-6a3c-4d97-9b2d-b909ce198bb7
+
+	column transaction_id
+		dataType: string
+		lineageTag: 4c55bd83-6694-4302-832e-0d50d00e24f8
+		sourceColumn: transaction_id
+
+	column transaction_timestamp
+		dataType: dateTime
+		lineageTag: f1dac92d-2c7a-4dad-8dfa-075356dac65c
+		sourceColumn: transaction_timestamp
+
+	column client_id
+		dataType: string
+		lineageTag: d0494ad7-2075-4211-976a-b06c441595a7
+		sourceColumn: client_id
+
+	column advisor_id
+		dataType: string
+		lineageTag: be948878-3f40-4306-9a1f-7c15a036dc9d
+		sourceColumn: advisor_id
+
+	column product_id
+		dataType: string
+		lineageTag: 2212c2a2-c44a-43aa-9302-efbdb792caba
+		sourceColumn: product_id
+
+	column channel
+		dataType: string
+		lineageTag: 47e4f504-fcf9-4e12-8a37-030c6d8ef706
+		sourceColumn: channel
+
+	column currency
+		dataType: string
+		lineageTag: 8a920650-3be0-4f66-a543-94c3c69d41df
+		sourceColumn: currency
+
+	column amount_local
+		dataType: double
+		lineageTag: 4acd26ff-7e1e-4e0c-9208-773b30de8b3d
+		sourceColumn: amount_local
+
+	column fx_rate_to_eur
+		dataType: double
+		lineageTag: c4dd580a-dfa2-4603-b6dc-4d31c166d6a0
+		sourceColumn: fx_rate_to_eur
+
+	column amount_eur
+		dataType: double
+		lineageTag: b7efae15-cba6-4b68-a92b-ad19c300fa17
+		sourceColumn: amount_eur
+
+	column commission_eur
+		dataType: double
+		lineageTag: 299823be-98a7-4954-8f42-ccfc1ed3ca86
+		sourceColumn: commission_eur
+
+	column status
+		dataType: string
+		lineageTag: 808c70b8-1c54-476d-8083-713faec92230
+		sourceColumn: status
+
+	column txn_date
+		dataType: dateTime
+		lineageTag: e68e8a3d-e29b-4236-bacc-ca9f2354bdf9
+		sourceColumn: txn_date
+
+	column txn_hour
+		dataType: int64
+		lineageTag: d0ba5cc8-0f83-47e3-9009-99de11e4ff8d
+		sourceColumn: txn_hour
+
+	column is_peak_hour
+		dataType: boolean
+		lineageTag: 504b2679-034d-4b7c-b1bf-772095852ff6
+		sourceColumn: is_peak_hour
+
+	column category
+		dataType: string
+		lineageTag: caee1068-3979-4b2b-b946-5e9ae7e34c4a
+		sourceColumn: category
+
+	column base_commission_rate
+		dataType: double
+		lineageTag: 98c20cbe-adf5-420f-9c45-8ba4e707fdaf
+		sourceColumn: base_commission_rate
+
+	column effective_rate
+		dataType: double
+		lineageTag: c064338d-fb1a-4582-b0b8-a68bb29ea018
+		sourceColumn: effective_rate
+
+	column rate_ratio
+		dataType: double
+		lineageTag: f3010f56-be36-4599-8ff1-e49959e01148
+		sourceColumn: rate_ratio
+
+	column anomaly_type
+		dataType: string
+		lineageTag: 355e81a4-20f6-4851-ad90-bb99927e8fe3
+		sourceColumn: anomaly_type
+
+	partition fact_anomalies = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Users\Mike Willyan\Videos\portfolio\fintech-transactions-analytics\data\processed\fact_anomalies.csv"),[Delimiter=",", Columns=20, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"transaction_id", type text}, {"transaction_timestamp", type datetime}, {"client_id", type text}, {"advisor_id", type text}, {"product_id", type text}, {"channel", type text}, {"currency", type text}, {"amount_local", type number}, {"fx_rate_to_eur", type number}, {"amount_eur", type number}, {"commission_eur", type number}, {"status", type text}, {"txn_date", type date}, {"txn_hour", Int64.Type}, {"is_peak_hour", type logical}, {"category", type text}, {"base_commission_rate", type number}, {"effective_rate", type number}, {"rate_ratio", type number}, {"anomaly_type", type text}}, "en-US")
+				in
+				    #"Changed Type"
+

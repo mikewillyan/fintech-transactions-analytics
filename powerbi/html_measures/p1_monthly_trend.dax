@@ -1,0 +1,77 @@
+HTML_P1_Monthly_Trend =
+VAR TotalComm = [Total Commission Revenue (EUR)]
+VAR Q4Comm = CALCULATE([Total Commission Revenue (EUR)], dim_date[MonthNo] >= 10)
+VAR Q4Share = DIVIDE(Q4Comm, TotalComm, 0) * 100
+VAR MonthsTbl =
+    ADDCOLUMNS(
+        SUMMARIZE(dim_date, dim_date[MonthNo], dim_date[Month]),
+        "@Comm", CALCULATE([Total Commission Revenue (EUR)])
+    )
+VAR MaxComm = MAXX(MonthsTbl, [@Comm])
+VAR AvgComm = AVERAGEX(MonthsTbl, [@Comm])
+VAR SafeMax = IF(MaxComm <= 0, 1, MaxComm)
+VAR AvgY = ROUND(145 - (AvgComm / SafeMax) * 115, 0)
+VAR LineSegments =
+    CONCATENATEX(
+        FILTER(MonthsTbl, dim_date[MonthNo] < 12),
+        VAR m1 = dim_date[MonthNo]
+        VAR v1 = [@Comm]
+        VAR v2 = MAXX(FILTER(MonthsTbl, dim_date[MonthNo] = m1 + 1), [@Comm])
+        VAR x1 = 36 + (m1 - 1) * 44
+        VAR y1 = ROUND(145 - (v1 / SafeMax) * 115, 0)
+        VAR x2 = 36 + m1 * 44
+        VAR y2 = ROUND(145 - (v2 / SafeMax) * 115, 0)
+        VAR segColor = IF(m1 >= 9, "#2B5B9E", "#A6A6A6")
+        VAR segW = IF(m1 >= 9, "3", "2")
+        RETURN
+        IF(NOT ISBLANK(v1) && NOT ISBLANK(v2),
+            "<line x1='" & x1 & "' y1='" & y1 & "' x2='" & x2 & "' y2='" & y2 & "' stroke='" & segColor & "' stroke-width='" & segW & "' stroke-linecap='round'/>",
+            ""
+        ),
+        "",
+        dim_date[MonthNo], ASC
+    )
+VAR DotsAndLabels =
+    CONCATENATEX(
+        MonthsTbl,
+        VAR m = dim_date[MonthNo]
+        VAR mName = dim_date[Month]
+        VAR v = [@Comm]
+        VAR x = 36 + (m - 1) * 44
+        VAR y = ROUND(145 - (v / SafeMax) * 115, 0)
+        VAR isQ4 = m >= 10
+        VAR dotColor = IF(isQ4, "#2B5B9E", "#A6A6A6")
+        VAR dotR = IF(m = 12 || m = 8, "4.5", "3")
+        VAR showLabel = (m = 1 || m = 8 || m = 12 || v = MaxComm)
+        VAR labelY = IF(m = 8, y + 15, y - 9)
+        RETURN
+        IF(NOT ISBLANK(v),
+            "<circle cx='" & x & "' cy='" & y & "' r='" & dotR & "' fill='" & dotColor & "'/>"
+            & IF(showLabel,
+                "<text x='" & x & "' y='" & labelY & "' text-anchor='middle' font-size='10.5' font-weight='700' fill='" & dotColor & "'>€" & FORMAT(v / 1000, "#,##0") & "k</text>",
+                ""
+            )
+            & "<text x='" & x & "' y='168' text-anchor='middle' font-size='10' fill='" & IF(isQ4, "#2B5B9E", "#6B7280") & "' font-weight='" & IF(isQ4, "700", "400") & "'>" & mName & "</text>",
+            ""
+        ),
+        "",
+        dim_date[MonthNo], ASC
+    )
+RETURN
+"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#2B5B9E;background:#EFF4FB;border:1px solid #D6E4F7;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #2B5B9E;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:16px 18px;box-sizing:border-box;'>"
+& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.3;'>Commission revenue <span style='color:#2B5B9E;'>peaked in Q4</span>, accounting for " & FORMAT(Q4Share, "0.0") & "% of annual fees</div>"
+& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#2B5B9E' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#2B5B9E' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#F8FAFC;padding:8px 12px;border-bottom:1px solid #EAECEF;font-size:10px;font-weight:700;color:#2B5B9E;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#2B5B9E;'>01</span><span><b style='color:#2B5B9E;'>Pre-allocate advisor &amp; liquidity capacity</b> ahead of the Oct–Dec seasonal surge.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#2B5B9E;'>02</span><span>Launch <b style='color:#2B5B9E;'>August re-engagement campaigns</b> to smooth the summer dip.</span></div></div></div></div>"
+& "</div>"
+& "<div style='font-size:11.5px;color:#6B7280;margin:3px 0 10px;'>Monthly commission revenue (EUR) · Completed transactions · Jan–Dec 2025</div>"
+& "<svg viewBox='0 0 560 180' style='width:100%;height:auto;display:block;'>"
+& "<line x1='24' y1='" & AvgY & "' x2='536' y2='" & AvgY & "' stroke='#D1D5DB' stroke-width='1' stroke-dasharray='4,4'/>"
+& "<text x='536' y='" & (AvgY - 5) & "' text-anchor='end' font-size='9.5' fill='#9CA3AF'>Avg €" & FORMAT(AvgComm / 1000, "#,##0") & "k</text>"
+& LineSegments
+& DotsAndLabels
+& "</svg>"
+& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #F3F4F6;'>"
+& "<span style='font-size:11px;color:#374151;'>Nov–Dec alone generated €" & FORMAT(CALCULATE([Total Commission Revenue (EUR)], dim_date[MonthNo] >= 11) / 1000, "#,##0") & "k after an August seasonal dip.</span>"
+& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean</span>"
+& "</div></div>"

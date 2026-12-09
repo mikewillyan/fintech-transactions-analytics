@@ -1,0 +1,11 @@
+product_id,product_name,category,base_commission_rate
+PRD-01,Spot FX Transfer,FX Transfer,0.0035
+PRD-02,Forward FX Hedge,FX Transfer,0.0055
+PRD-03,EU Equity Execution,Equity Trade,0.004
+PRD-04,US Equity Execution,Equity Trade,0.0045
+PRD-05,Euro Sovereign Bond,Fixed Income,0.0025
+PRD-06,Corporate Credit Note,Fixed Income,0.005
+PRD-07,Institutional BTC Custody,Crypto Custody,0.0095
+PRD-08,Multi-Asset Crypto Basket,Crypto Custody,0.012
+PRD-09,Discretionary Portfolio Mandate,Wealth Advisory,0.011
+PRD-10,Cross-Border Tax & Estate Plan,Wealth Advisory,0.014

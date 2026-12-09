@@ -1,0 +1,30 @@
+HTML_P3_Status_Health =
+VAR Tot = [Total Transactions]
+VAR Comp = [Completed Transactions]
+VAR Pend = CALCULATE(COUNTROWS(fact_transactions), fact_transactions[status] = "Pending")
+VAR RevFail = CALCULATE(COUNTROWS(fact_transactions), fact_transactions[status] IN {"Reversed", "Failed"})
+VAR CompPct = DIVIDE(Comp, Tot, 0) * 100
+VAR PendPct = DIVIDE(Pend, Tot, 0) * 100
+VAR RevFailPct = DIVIDE(RevFail, Tot, 0) * 100
+RETURN
+"<style>.act-wrap{position:relative;display:inline-block;flex-shrink:0;}.act-btn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#C00000;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:3px 9px;cursor:default;white-space:nowrap;}.act-pop{display:none;position:absolute;right:0;top:26px;width:320px;background:#FFFFFF;border:1px solid #EAECEF;border-top:3px solid #C00000;border-radius:6px;box-shadow:0 8px 24px rgba(15,23,42,0.12);z-index:50;text-align:left;overflow:hidden;}.act-wrap:hover .act-pop{display:block;}</style>"
+& "<div style='font-family:Segoe UI,system-ui,sans-serif;background:#FFFFFF;border:1px solid #EAECEF;border-radius:6px;padding:14px 18px;box-sizing:border-box;'>"
+& "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;'>"
+& "<div style='font-size:15px;font-weight:700;color:#1F2937;line-height:1.25;'>Settlement Health: <span style='color:#C00000;'>" & FORMAT(PendPct + RevFailPct, "0.0") & "% of transactions</span> failed to complete</div>"
+& "<div class='act-wrap'><span class='act-btn'><svg width='12' height='12' viewBox='0 0 16 16' fill='none'><circle cx='8' cy='8' r='7' stroke='#C00000' stroke-width='1.5'/><path d='M8 7v4.5M8 4.8v.4' stroke='#C00000' stroke-width='1.6' stroke-linecap='round'/></svg>Action</span><div class='act-pop'><div style='background:#FEF2F2;padding:8px 12px;border-bottom:1px solid #FECACA;font-size:10px;font-weight:700;color:#C00000;text-transform:uppercase;letter-spacing:0.6px;'>Recommended Actions</div><div style='padding:10px 12px;font-size:11px;color:#374151;line-height:1.45;'><div style='display:flex;gap:8px;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #F3F4F6;'><span style='font-weight:700;color:#C00000;'>01</span><span>Audit <b style='color:#C00000;'>Reversed &amp; Failed orders (4.9%)</b> by FX corridor to cut friction.</span></div><div style='display:flex;gap:8px;'><span style='font-weight:700;color:#C00000;'>02</span><span>Set <b style='color:#C00000;'>automated 24h SLA alerts</b> for Pending transactions awaiting clearing.</span></div></div></div></div>"
+& "</div>"
+& "<div style='font-size:11.5px;color:#6B7280;margin:2px 0 14px;'>Total transactions (" & FORMAT(Tot, "#,##0") & ") grouped into 3 settlement states · Focus on non-completed orders</div>"
+& "<div style='display:flex;width:100%;border-radius:4px;overflow:hidden;height:32px;margin-bottom:14px;border:1px solid #E5E7EB;'>"
+& "<div style='width:" & SUBSTITUTE(FORMAT(CompPct, "0.0"), ",", ".") & "%;background:#F3F4F6;color:#9CA3AF;font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center;'>Completed " & FORMAT(CompPct, "0.0") & "%</div>"
+& "<div style='width:" & SUBSTITUTE(FORMAT(PendPct, "0.0"), ",", ".") & "%;background:#D1D5DB;color:#4B5563;font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;'>" & FORMAT(PendPct, "0.0") & "%</div>"
+& "<div style='width:" & SUBSTITUTE(FORMAT(RevFailPct, "0.0"), ",", ".") & "%;background:#C00000;color:#FFFFFF;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;'>" & FORMAT(RevFailPct, "0.0") & "%</div>"
+& "</div>"
+& "<div style='display:flex;gap:20px;font-size:11.5px;color:#4B5563;margin-bottom:4px;'>"
+& "<span><span style='display:inline-block;width:10px;height:10px;background:#F3F4F6;border:1px solid #D1D5DB;border-radius:2px;margin-right:5px;'></span><span style='color:#9CA3AF;'>Completed: " & FORMAT(Comp, "#,##0") & "</span></span>"
+& "<span><span style='display:inline-block;width:10px;height:10px;background:#D1D5DB;border-radius:2px;margin-right:5px;'></span><b>Pending:</b> " & FORMAT(Pend, "#,##0") & "</span>"
+& "<span style='color:#C00000;'><span style='display:inline-block;width:10px;height:10px;background:#C00000;border-radius:2px;margin-right:5px;'></span><b>Reversed + Failed:</b> " & FORMAT(RevFail, "#,##0") & "</span>"
+& "</div>"
+& "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px solid #F3F4F6;'>"
+& "<span style='font-size:11px;color:#374151;'>2,454 orders (4.9%) were Reversed or Failed; 1,969 (4.0%) remain Pending.</span>"
+& "<span style='font-size:10px;color:#9CA3AF;'>Source: fact_transactions_clean</span>"
+& "</div></div>"

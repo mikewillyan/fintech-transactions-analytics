@@ -1,0 +1,33 @@
+table dim_products
+	lineageTag: 2a883b3c-09c6-48d6-9b90-3c4126ad5096
+
+	column product_id
+		dataType: string
+		lineageTag: 146b7222-97ea-4af1-8aa3-2e154e45c9e9
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		lineageTag: e08f5f89-ac0e-4cd7-86d1-349a19c56882
+		sourceColumn: product_name
+
+	column category
+		dataType: string
+		lineageTag: 4dc570ed-62f6-48d2-9cf6-348260ef58af
+		sourceColumn: category
+
+	column base_commission_rate
+		dataType: double
+		lineageTag: ec301a3a-8ba2-4c99-8b8a-4ad07a598455
+		sourceColumn: base_commission_rate
+
+	partition dim_products = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Users\Mike Willyan\Videos\portfolio\fintech-transactions-analytics\data\processed\dim_products.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"product_id", type text}, {"product_name", type text}, {"category", type text}, {"base_commission_rate", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
