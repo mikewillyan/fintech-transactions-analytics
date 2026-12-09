@@ -1,10 +1,3 @@
--- ============================================================================
--- 02_business_kpis.sql
--- Executive & Operational SQL Queries (CTEs, Window Functions, MoM, Top-N)
--- Compatible with PostgreSQL and DuckDB
--- ============================================================================
-
--- 1. Monthly Volume, Commission Revenue & Month-over-Month (MoM) Growth
 WITH monthly_metrics AS (
     SELECT
         DATE_TRUNC('month', txn_date)::DATE AS month_start,
@@ -32,15 +25,14 @@ FROM monthly_metrics
 ORDER BY month_start;
 
 
--- 2. Performance Across the 7 Management Areas (Revenue, Ticket & Effective Rate)
 SELECT
     a.management_area,
-    COUNT(DISTINCT f.client_id)                                  AS active_clients,
-    COUNT(*)                                                     AS completed_txns,
-    ROUND(SUM(f.amount_eur), 2)                                  AS net_volume_eur,
-    ROUND(SUM(f.commission_eur), 2)                              AS commission_revenue_eur,
-    ROUND(AVG(f.amount_eur), 2)                                  AS avg_ticket_eur,
-    ROUND(100.0 * SUM(f.commission_eur) / NULLIF(SUM(f.amount_eur), 0), 3) AS effective_rate_pct
+    COUNT(DISTINCT f.client_id)                                              AS active_clients,
+    COUNT(*)                                                                 AS completed_txns,
+    ROUND(SUM(f.amount_eur), 2)                                              AS net_volume_eur,
+    ROUND(SUM(f.commission_eur), 2)                                          AS commission_revenue_eur,
+    ROUND(AVG(f.amount_eur), 2)                                              AS avg_ticket_eur,
+    ROUND(100.0 * SUM(f.commission_eur) / NULLIF(SUM(f.amount_eur), 0), 3)   AS effective_rate_pct
 FROM fact_transactions f
 JOIN dim_advisors a ON f.advisor_id = a.advisor_id
 WHERE f.status = 'Completed'
@@ -48,7 +40,6 @@ GROUP BY a.management_area
 ORDER BY commission_revenue_eur DESC;
 
 
--- 3. Top-10 Clients by Commission Revenue (with Pareto Cumulative Share)
 WITH client_revenue AS (
     SELECT
         c.client_id,
@@ -80,7 +71,6 @@ WHERE revenue_rank <= 10
 ORDER BY revenue_rank;
 
 
--- 4. Peak-Hour Operational Load & Channel Breakdown
 SELECT
     txn_hour,
     is_peak_hour,
@@ -93,7 +83,6 @@ GROUP BY 1, 2, 3
 ORDER BY txn_hour, completed_txns DESC;
 
 
--- 5. SQL-Based Anomaly Detection: Off-Hour High-Value Spikes & Fee Outliers
 SELECT
     f.transaction_id,
     f.transaction_timestamp,

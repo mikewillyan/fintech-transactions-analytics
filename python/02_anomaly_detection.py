@@ -1,12 +1,3 @@
-"""
-02_anomaly_detection.py
------------------------
-Identifies financial & operational anomalies on cleaned transactions:
-1. Structuring / Smurfing (>= 4 txns between 9,000-10,000 EUR within 60 mins)
-2. Off-hour high-value spikes (>= 50,000 EUR between 01:00-04:59 UTC)
-3. Commission rate anomalies (effective rate deviating strongly from base rate)
-"""
-
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -26,7 +17,6 @@ def detect_anomalies(df: pd.DataFrame, products: pd.DataFrame) -> pd.DataFrame:
 
     flags = []
 
-    # 1. Structuring / Smurfing detection (60-min rolling window)
     near_threshold = completed[
         (completed["amount_eur"] >= 9000) & (completed["amount_eur"] < 10000)
     ].sort_values(["client_id", "transaction_timestamp"])
@@ -46,12 +36,10 @@ def detect_anomalies(df: pd.DataFrame, products: pd.DataFrame) -> pd.DataFrame:
     for tid in structuring_ids:
         flags.append((tid, "Structuring / Smurfing"))
 
-    # 2. Off-hour high-value spikes (01:00-04:59 UTC, >= 50,000 EUR)
     off_hour_mask = (completed["txn_hour"].between(1, 4)) & (completed["amount_eur"] >= 50000)
     for tid in completed.loc[off_hour_mask, "transaction_id"]:
         flags.append((tid, "Off-Hour High-Value Spike"))
 
-    # 3. Commission leakage / fee outlier
     completed["effective_rate"] = completed["commission_eur"] / completed["amount_eur"]
     completed["rate_ratio"] = completed["effective_rate"] / completed["base_commission_rate"]
     comm_outlier_mask = (completed["rate_ratio"] < 0.25) | (completed["rate_ratio"] > 2.5)
@@ -70,7 +58,6 @@ def main() -> None:
     anomalies.to_csv(PROC_DIR / "fact_anomalies.csv", index=False)
 
     completed = df[df["status"] == "Completed"]
-    print("=== ANOMALY & EXECUTIVE METRICS SUMMARY ===")
     print(f"Completed transactions: {len(completed):,}")
     print(f"Net Volume (EUR):       €{completed['amount_eur'].sum():,.2f}")
     print(f"Commission Rev (EUR):   €{completed['commission_eur'].sum():,.2f}")

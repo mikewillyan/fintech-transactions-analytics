@@ -1,10 +1,3 @@
--- ============================================================================
--- 03_analytical_views.sql
--- Production-Ready Analytical Views for BI & Compliance Consumption
--- Demonstrates: Views, CTEs, Window Functions (LAG, DENSE_RANK, Running Sum)
--- ============================================================================
-
--- 1. Executive Monthly KPIs with MoM Growth & Running YTD Revenue
 CREATE OR REPLACE VIEW vw_executive_monthly_kpis AS
 WITH monthly AS (
     SELECT
@@ -33,7 +26,6 @@ SELECT
 FROM monthly;
 
 
--- 2. Management Area & Product Margin Matrix (Effective Fee Rate vs. Base Rate)
 CREATE OR REPLACE VIEW vw_area_product_performance AS
 SELECT
     a.management_area,
@@ -51,7 +43,6 @@ WHERE f.status = 'Completed'
 GROUP BY 1, 2;
 
 
--- 3. Pareto Client Concentration View (Cumulative Revenue Share)
 CREATE OR REPLACE VIEW vw_pareto_top_clients AS
 WITH client_totals AS (
     SELECT
@@ -78,7 +69,6 @@ SELECT
 FROM client_totals;
 
 
--- 4. Compliance & Fee Anomaly Alerts View
 CREATE OR REPLACE VIEW vw_compliance_anomaly_alerts AS
 SELECT
     f.transaction_id,
