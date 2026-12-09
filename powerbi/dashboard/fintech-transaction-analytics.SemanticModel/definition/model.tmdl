@@ -1,7 +1,7 @@
 model Model
 	culture: pt-BR
 	defaultPowerBIDataSourceVersion: powerBI_V3
-	sourceQueryCulture: pt-PT
+	sourceQueryCulture: en-US
 	valueFilterBehavior: independent
 	dataAccessOptions
 		legacyRedirects
@@ -18,6 +18,14 @@ ref table fact_transactions
 ref table fact_anomalies
 ref table dim_date
 ref table _Measures
+
+ref role Role_AdvisoryPlus
+ref role Role_CorporateFX
+ref role Role_DigitalPrivate
+ref role Role_IberiaDesk
+ref role Role_Institutional
+ref role Role_LATAMDesk
+ref role Role_WealthCore
 
 ref cultureInfo pt-BR
 

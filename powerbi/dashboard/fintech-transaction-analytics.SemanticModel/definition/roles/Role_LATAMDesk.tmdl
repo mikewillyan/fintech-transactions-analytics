@@ -1,0 +1,5 @@
+role Role_LATAMDesk
+	modelPermission: read
+
+	tablePermission dim_advisors = [management_area] = "LATAM Desk"
+

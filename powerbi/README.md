@@ -1,7 +1,7 @@
 # Power BI Semantic Model & Dashboard Guide
 
 ## 1. Data Connection & Star Schema
-1. Open **Power BI Desktop** -> **Get Data** -> **Text/CSV** (or connect to PostgreSQL/DuckDB after running `sql/01_star_schema.sql`).
+1. Open **Power BI Desktop** -> **Get Data** -> **Text/CSV** (or connect to PostgreSQL/DuckDB using `sql/01_business_kpis.sql` and `sql/02_analytical_views.sql`).
 2. Load the processed tables from `data/processed/`:
    - `fact_transactions_clean.csv` (rename to `fact_transactions`)
    - `fact_anomalies.csv` (rename to `fact_anomalies`)
@@ -15,7 +15,7 @@
 Copy the measures from [`dax_measures.dax`](./dax_measures.dax) into a dedicated `_Measures` table.
 
 ## 3. Recommended 3-Page Executive Report (HTML Storytelling Architecture)
-All visuals are built as modular **HTML/CSS/SVG DAX measures** (inspired by *Storytelling with Data* principles) inside `_Measures` (`06. HTML - Page 1`, `07. HTML - Page 2`, `08. HTML - Page 3`) and stored in [`html_measures/`](./html_measures/).
+All visuals are built as modular **HTML/CSS/SVG DAX measures** (inspired by *Storytelling with Data* principles) inside `_Measures` (`06. HTML - Page 1`, `07. HTML - Page 2`, `08. HTML - Page 3`), documented in [`dax_measures.dax`](./dax_measures.dax).
 
 To render them in **Power BI Desktop**:
 1. Click **Get more visuals** (`...` in the Visualizations pane) -> search and add **HTML Content** (by Daniel Marsh-Patrick).
@@ -24,7 +24,7 @@ To render them in **Power BI Desktop**:
    - **Page 2 — Operational & Channel Analytics:** `HTML_P2_KPIs` (top strip), `HTML_P2_Hourly_Profile`, `HTML_P2_Channel_Mix` (2-column row), `HTML_P2_Segment_Currency` (bottom full-width).
    - **Page 3 — Risk & Anomaly Monitoring:** `HTML_P3_KPIs` (top strip), `HTML_P3_Anomaly_Types`, `HTML_P3_Status_Health` (2-column row), `HTML_P3_Anomaly_Table` (bottom full-width).
 3. Add native Power BI **Slicers** (`dim_date[Month]`, `dim_advisors[management_area]`, `dim_clients[segment]`, `fact_transactions[channel]`) in a compact header bar—every HTML/SVG visual reacts dynamically to slicers and RLS.
-4. You can also open [`html_previews/dashboard_preview.html`](./html_previews/dashboard_preview.html) in any browser to inspect the live-rendered layout.
+4. You can open [`fintech-transaction-analytics.pbip`](./dashboard/fintech-transaction-analytics.pbip) directly in **Power BI Desktop** to inspect and refresh the full model.
 
 ## 4. Row-Level Security (RLS / RBAC)
 To mirror enterprise data governance across the **7 management areas**:

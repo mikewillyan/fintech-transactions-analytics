@@ -80,7 +80,7 @@ table fact_transactions
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("c:\Users\Mike Willyan\Videos\portfolio\fintech-transactions-analytics\data\processed\fact_transactions_clean.csv"),[Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\fact_transactions_clean.csv"),[Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"transaction_id", type text}, {"transaction_timestamp", type datetime}, {"client_id", type text}, {"advisor_id", type text}, {"product_id", type text}, {"channel", type text}, {"currency", type text}, {"amount_local", type number}, {"fx_rate_to_eur", type number}, {"amount_eur", type number}, {"commission_eur", type number}, {"status", type text}, {"txn_date", type date}, {"txn_hour", Int64.Type}, {"is_peak_hour", type logical}}, "en-US")
 				in

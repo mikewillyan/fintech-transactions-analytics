@@ -25,7 +25,7 @@ table dim_products
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("c:\Users\Mike Willyan\Videos\portfolio\fintech-transactions-analytics\data\processed\dim_products.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\dim_products.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"product_id", type text}, {"product_name", type text}, {"category", type text}, {"base_commission_rate", type number}}, "en-US")
 				in

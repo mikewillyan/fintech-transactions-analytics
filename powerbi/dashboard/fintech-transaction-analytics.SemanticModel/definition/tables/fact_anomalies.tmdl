@@ -105,7 +105,7 @@ table fact_anomalies
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("c:\Users\Mike Willyan\Videos\portfolio\fintech-transactions-analytics\data\processed\fact_anomalies.csv"),[Delimiter=",", Columns=20, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\fact_anomalies.csv"),[Delimiter=",", Columns=20, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"transaction_id", type text}, {"transaction_timestamp", type datetime}, {"client_id", type text}, {"advisor_id", type text}, {"product_id", type text}, {"channel", type text}, {"currency", type text}, {"amount_local", type number}, {"fx_rate_to_eur", type number}, {"amount_eur", type number}, {"commission_eur", type number}, {"status", type text}, {"txn_date", type date}, {"txn_hour", Int64.Type}, {"is_peak_hour", type logical}, {"category", type text}, {"base_commission_rate", type number}, {"effective_rate", type number}, {"rate_ratio", type number}, {"anomaly_type", type text}}, "en-US")
 				in

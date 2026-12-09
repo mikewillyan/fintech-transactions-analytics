@@ -40,7 +40,7 @@ table dim_clients
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("c:\Users\Mike Willyan\Videos\portfolio\fintech-transactions-analytics\data\processed\dim_clients.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolderPath & "\dim_clients.csv"),[Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"client_id", type text}, {"client_name", type text}, {"segment", type text}, {"country", type text}, {"advisor_id", type text}, {"onboarding_date", type date}, {"risk_profile", type text}}, "en-US")
 				in

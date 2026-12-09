@@ -70,34 +70,80 @@ FROM client_totals;
 
 
 CREATE OR REPLACE VIEW vw_compliance_anomaly_alerts AS
+WITH base_txns AS (
+    SELECT
+        f.transaction_id,
+        f.transaction_timestamp::TIMESTAMP AS txn_ts,
+        f.txn_hour,
+        c.client_id,
+        c.client_name,
+        c.segment,
+        a.management_area,
+        p.category AS product_category,
+        f.channel,
+        f.amount_eur,
+        f.commission_eur,
+        ROUND(f.commission_eur / NULLIF(f.amount_eur, 0), 5) AS effective_rate,
+        p.base_commission_rate,
+        CASE
+            WHEN f.amount_eur >= 9000 AND f.amount_eur < 10000 THEN 1
+            ELSE 0
+        END AS is_near_threshold
+    FROM fact_transactions f
+    JOIN dim_clients  c ON f.client_id = c.client_id
+    JOIN dim_advisors a ON f.advisor_id = a.advisor_id
+    JOIN dim_products p ON f.product_id = p.product_id
+    WHERE f.status = 'Completed'
+),
+with_structuring AS (
+    SELECT
+        *,
+        CASE
+            WHEN is_near_threshold = 1 THEN
+                COUNT(*) FILTER (WHERE is_near_threshold = 1) OVER (
+                    PARTITION BY client_id
+                    ORDER BY txn_ts
+                    RANGE BETWEEN INTERVAL '60 minutes' PRECEDING AND CURRENT ROW
+                )
+            ELSE 0
+        END AS near_thresh_prev_60m,
+        CASE
+            WHEN is_near_threshold = 1 THEN
+                COUNT(*) FILTER (WHERE is_near_threshold = 1) OVER (
+                    PARTITION BY client_id
+                    ORDER BY txn_ts
+                    RANGE BETWEEN CURRENT ROW AND INTERVAL '60 minutes' FOLLOWING
+                )
+            ELSE 0
+        END AS near_thresh_next_60m
+    FROM base_txns
+)
 SELECT
-    f.transaction_id,
-    f.transaction_timestamp,
-    f.txn_hour,
-    c.client_id,
-    c.client_name,
-    c.segment,
-    a.management_area,
-    p.category AS product_category,
-    f.channel,
-    f.amount_eur,
-    f.commission_eur,
-    ROUND(f.commission_eur / NULLIF(f.amount_eur, 0), 5) AS effective_rate,
-    p.base_commission_rate,
+    transaction_id,
+    txn_ts AS transaction_timestamp,
+    txn_hour,
+    client_id,
+    client_name,
+    segment,
+    management_area,
+    product_category,
+    channel,
+    amount_eur,
+    commission_eur,
+    effective_rate,
+    base_commission_rate,
     CASE
-        WHEN f.txn_hour BETWEEN 1 AND 4 AND f.amount_eur >= 50000
+        WHEN near_thresh_prev_60m >= 4 OR near_thresh_next_60m >= 4
+            THEN 'Structuring / Smurfing'
+        WHEN txn_hour BETWEEN 1 AND 4 AND amount_eur >= 50000
             THEN 'Off-Hour High-Value Spike'
-        WHEN (f.commission_eur / NULLIF(f.amount_eur, 0)) / NULLIF(p.base_commission_rate, 0) < 0.25
-          OR (f.commission_eur / NULLIF(f.amount_eur, 0)) / NULLIF(p.base_commission_rate, 0) > 2.50
+        WHEN effective_rate / NULLIF(base_commission_rate, 0) < 0.25
+          OR effective_rate / NULLIF(base_commission_rate, 0) > 2.50
             THEN 'Commission Rate Outlier'
     END AS sql_rule_flag
-FROM fact_transactions f
-JOIN dim_clients  c ON f.client_id = c.client_id
-JOIN dim_advisors a ON f.advisor_id = a.advisor_id
-JOIN dim_products p ON f.product_id = p.product_id
-WHERE f.status = 'Completed'
-  AND (
-      (f.txn_hour BETWEEN 1 AND 4 AND f.amount_eur >= 50000)
-      OR (f.commission_eur / NULLIF(f.amount_eur, 0)) / NULLIF(p.base_commission_rate, 0) < 0.25
-      OR (f.commission_eur / NULLIF(f.amount_eur, 0)) / NULLIF(p.base_commission_rate, 0) > 2.50
-  );
+FROM with_structuring
+WHERE near_thresh_prev_60m >= 4
+   OR near_thresh_next_60m >= 4
+   OR (txn_hour BETWEEN 1 AND 4 AND amount_eur >= 50000)
+   OR effective_rate / NULLIF(base_commission_rate, 0) < 0.25
+   OR effective_rate / NULLIF(base_commission_rate, 0) > 2.50;
