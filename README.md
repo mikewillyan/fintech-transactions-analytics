@@ -121,38 +121,42 @@ This project delivers a production-grade analytics workflow that:
 
 ---
 
-## 4. Data Quality & ETL Governance
+## 4. Data Engineering, SQL & Python Highlights
 
-Raw ingestion (`50,327` rows) included intentional real-world imperfections. The Python ETL pipeline (`python/02_clean_and_etl.py`) enforces auditable quality gates before loading the Star Schema:
+### Python ETL & Anomaly Pipeline (`python/`)
+Raw ingestion (`50,327` rows in `data/raw/`) contained real-world multi-currency quality issues. The Python pipeline (`pandas`, `numpy`) handles ingestion, cleaning, and statistical/rule-based flagging:
 
-| Quality Check | Records Impacted | Action Taken |
-| :--- | :---: | :--- |
-| **Duplicate `transaction_id`** | `744` | Deduplicated keeping first valid record |
-| **Missing `amount_eur`** | `743` | Recalculated via `amount_local * fx_rate_to_eur` |
-| **Non-positive amounts (`<= 0`)** | `45` | Isolated in `data/processed/quarantined_transactions.csv` |
-| **Inconsistent casing / whitespace** | ~2% | Standardized `currency`, `status`, and `channel` |
-| **Clean rows exported** | **`49,538`** | Loaded into Star Schema & Power BI model |
+| Stage | Script | Key Operations & Impact |
+| :--- | :--- | :--- |
+| **1. ETL & Quality Gates** | [`01_etl_cleaning.py`](./python/01_etl_cleaning.py) | Removed `744` duplicate `transaction_id` rows; standardized `currency`, `status`, and `channel`; recovered `743` missing `amount_eur` values via `amount_local * fx_rate_to_eur`; quarantined `45` non-positive rows; exported `49,538` clean records. |
+| **2. Anomaly Detection** | [`02_anomaly_detection.py`](./python/02_anomaly_detection.py) | Applied a 60-minute rolling window per client for *Structuring / Smurfing* (`48`), UTC off-hour high-value thresholds (`38`), and effective vs. base fee ratio checks (`35`), exporting `121` flagged alerts to `fact_anomalies.csv`. |
+
+### SQL Dimensional Modeling & Analytical Layer (`sql/`)
+- **Star Schema & Indexes ([`01_star_schema.sql`](./sql/01_star_schema.sql)):** Defines `fact_transactions` linked to `dim_clients`, `dim_advisors`, and `dim_products` with composite indexes on `(txn_date)`, `(client_id)`, `(advisor_id)`, and `(status, txn_hour)`.
+- **Analytical KPIs ([`02_business_kpis.sql`](./sql/02_business_kpis.sql)):** Uses **CTEs** and **Window Functions** (`LAG()` for MoM growth, `DENSE_RANK()` and `SUM() OVER()` for Pareto cumulative revenue share).
+- **BI-Ready Views ([`03_analytical_views.sql`](./sql/03_analytical_views.sql)):** Exposes `vw_executive_monthly_kpis`, `vw_area_product_performance`, `vw_pareto_top_clients`, and `vw_compliance_anomaly_alerts` for direct BI consumption.
 
 ---
 
 ## 5. Architecture & Tech Stack
 
 ```text
-[Raw Multi-Currency CSVs]
+[Raw Multi-Currency CSVs (data/raw/)]
         │
-        ▼  python/02_clean_and_etl.py (Deduplication, FX Recovery, Quarantine)
-[Clean Star Schema CSVs] ──► [SQL: PostgreSQL / DuckDB (sql/01_star_schema.sql)]
-        │                               │
-        ▼                               ▼  sql/02_business_kpis.sql (CTEs, Window Functions, MoM)
-python/03_anomaly_detection.py      [Power BI Project (.pbip) — powerbi/dashboard/]
-        │                               ├── DAX Measures (powerbi/dax_measures.dax)
-        │                               ├── Custom HTML Visuals (powerbi/html_measures/)
-        ▼                               └── Row-Level Security (7 Management Areas)
-[fact_anomalies.csv + Charts]
+        ▼  python/01_etl_cleaning.py (Deduplication, FX Recovery, Quarantine)
+[Clean Star Schema CSVs] ──► [SQL: PostgreSQL / DuckDB]
+        │                       ├── sql/01_star_schema.sql (DDL & Indexes)
+        │                       ├── sql/02_business_kpis.sql (CTEs, Window Functions)
+        ▼                       └── sql/03_analytical_views.sql (4 BI Views)
+python/02_anomaly_detection.py          │
+        │                               ▼
+        └──────────────────────► [Power BI Project (.pbip) — powerbi/dashboard/]
+                                        ├── DAX Measures (powerbi/dax_measures.dax)
+                                        └── Row-Level Security (7 Management Areas)
 ```
 
 - **Data Dictionary:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)
-- **SQL DDL & KPIs:** [`sql/01_star_schema.sql`](./sql/01_star_schema.sql) | [`sql/02_business_kpis.sql`](./sql/02_business_kpis.sql)
+- **SQL Layer:** [`sql/01_star_schema.sql`](./sql/01_star_schema.sql) | [`sql/02_business_kpis.sql`](./sql/02_business_kpis.sql) | [`sql/03_analytical_views.sql`](./sql/03_analytical_views.sql)
 - **Power BI Project & DAX:** [`powerbi/dashboard/`](./powerbi/dashboard/) | [`powerbi/dax_measures.dax`](./powerbi/dax_measures.dax) | [`powerbi/README.md`](./powerbi/README.md)
 
 ---
@@ -161,7 +165,6 @@ python/03_anomaly_detection.py      [Power BI Project (.pbip) — powerbi/dashbo
 
 ```bash
 pip install -r requirements.txt
-python python/01_generate_data.py
-python python/02_clean_and_etl.py
-python python/03_anomaly_detection.py
+python python/01_etl_cleaning.py
+python python/02_anomaly_detection.py
 ```

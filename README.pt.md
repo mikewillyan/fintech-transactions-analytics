@@ -121,24 +121,27 @@ Este projeto entrega um fluxo analítico em nível de produção que:
 
 ---
 
-## 4. Qualidade de Dados & Governança no ETL
+## 4. Engenharia de Dados, SQL & Python
 
-A ingestão bruta (`50.327` linhas) contém imperfeições intencionais do mundo real. O pipeline em Python (`python/02_clean_and_etl.py`) aplica regras auditáveis antes da carga no Star Schema:
+### Pipeline ETL & Detecção de Anomalias em Python (`python/`)
+A ingestão bruta (`50.327` linhas em `data/raw/`) apresentava inconsistências multi-moeda comuns em ambientes produtivos. O pipeline em Python (`pandas`, `numpy`) realiza limpeza, governança e sinalização de risco:
 
-| Regra de Qualidade | Registros Impactados | Ação Aplicada |
-| :--- | :---: | :--- |
-| **Duplicidade de `transaction_id`** | `744` | Remoção mantendo o primeiro registro válido |
-| **`amount_eur` ausente** | `743` | Recalculado via `amount_local * fx_rate_to_eur` |
-| **Valores não positivos (`<= 0`)** | `45` | Isolados em `data/processed/quarantined_transactions.csv` |
-| **Formatação inconsistente** | ~2% | Padronização de `currency`, `status` e `channel` |
-| **Linhas limpas exportadas** | **`49.538`** | Disponibilizadas para SQL e Power BI |
+| Etapa | Script | Operações & Impacto |
+| :--- | :--- | :--- |
+| **1. ETL & Qualidade** | [`01_etl_cleaning.py`](./python/01_etl_cleaning.py) | Remoção de `744` `transaction_id` duplicados; padronização de `currency`, `status` e `channel`; recuperação de `743` valores `amount_eur` via `amount_local * fx_rate_to_eur`; quarentena de `45` registros não positivos; exportação de `49.538` linhas limpas. |
+| **2. Detecção de Anomalias** | [`02_anomaly_detection.py`](./python/02_anomaly_detection.py) | Janela móvel de 60 minutos por cliente para *Structuring / Smurfing* (`48`), regra de horário noturno de alto valor (`38`) e desvio entre taxa efetiva e taxa padrão (`35`), exportando `121` alertas para `fact_anomalies.csv`. |
+
+### Modelagem Dimensional & Camada Analítica em SQL (`sql/`)
+- **Star Schema & Índices ([`01_star_schema.sql`](./sql/01_star_schema.sql)):** Define `fact_transactions` conectada a `dim_clients`, `dim_advisors` e `dim_products`, com índices compostos em `(txn_date)`, `(client_id)`, `(advisor_id)` e `(status, txn_hour)`.
+- **KPIs Analíticos ([`02_business_kpis.sql`](./sql/02_business_kpis.sql)):** Uso de **CTEs** e **Window Functions** (`LAG()` para crescimento MoM, `DENSE_RANK()` e `SUM() OVER()` para participação acumulada de Pareto).
+- **Views para BI ([`03_analytical_views.sql`](./sql/03_analytical_views.sql)):** Disponibiliza `vw_executive_monthly_kpis`, `vw_area_product_performance`, `vw_pareto_top_clients` e `vw_compliance_anomaly_alerts` prontas para consumo.
 
 ---
 
 ## 5. Arquitetura & Stack Técnica
 
 - **Dicionário de Dados:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)
-- **DDL & KPIs em SQL:** [`sql/01_star_schema.sql`](./sql/01_star_schema.sql) | [`sql/02_business_kpis.sql`](./sql/02_business_kpis.sql)
+- **Camada SQL:** [`sql/01_star_schema.sql`](./sql/01_star_schema.sql) | [`sql/02_business_kpis.sql`](./sql/02_business_kpis.sql) | [`sql/03_analytical_views.sql`](./sql/03_analytical_views.sql)
 - **Projeto Power BI (`.pbip`) & DAX:** [`powerbi/dashboard/`](./powerbi/dashboard/) | [`powerbi/dax_measures.dax`](./powerbi/dax_measures.dax) | [`powerbi/README.md`](./powerbi/README.md)
 
 ---
@@ -147,7 +150,6 @@ A ingestão bruta (`50.327` linhas) contém imperfeições intencionais do mundo
 
 ```bash
 pip install -r requirements.txt
-python python/01_generate_data.py
-python python/02_clean_and_etl.py
-python python/03_anomaly_detection.py
+python python/01_etl_cleaning.py
+python python/02_anomaly_detection.py
 ```

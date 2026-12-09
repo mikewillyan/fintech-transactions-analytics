@@ -9,6 +9,9 @@ venv/
 Thumbs.db
 .vscode/
 
-# Large local databases (keep schema/scripts, regenerate via python/)
+# Power BI local cache & user settings (.pbip)
+**/.pbi/
+
+# Large local databases
 *.duckdb
 *.duckdb.wal
